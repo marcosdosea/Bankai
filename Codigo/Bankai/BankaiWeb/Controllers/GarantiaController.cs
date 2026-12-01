@@ -3,6 +3,7 @@ using BankaiWeb.Models;
 using Core;
 using Core.Service;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace BankaiWeb.Controllers
 {
@@ -103,6 +104,40 @@ namespace BankaiWeb.Controllers
         {
             garantiaService.Delete((uint)garantiaViewModel.Id);
             return RedirectToAction(nameof(Index));
+        }
+
+        // Get: Agendamento/BuscarAgendamentoPorId
+        [HttpGet]
+        public IActionResult ObterDetalhesAgendamento(int id)
+        {
+
+            // TODO implementar busca de Datas e ValorTransacao
+            if (id <= 0)
+                return NotFound();
+
+            var agendamento = context.Agendamentos
+                .Where(a => a.Id == id)
+                .Select(a => new
+                {
+                    a.Id,
+                    NomeTecnico = a.IdProfissionalNavigation != null ? a.IdProfissionalNavigation.Nome : null,
+                    NomeServico = a.Agendamentoservicos
+                                    .Select(es => es.IdServicoNavigation.Nome)
+                                    .FirstOrDefault(),
+                })
+                .FirstOrDefault();
+
+            if (agendamento == null)
+                return NotFound();
+
+            var resultado = new
+            {
+                codigo = $"#BKS-{agendamento.Id}",
+                servico = agendamento.NomeServico ?? "Serviço Corretivo",
+                tecnico = agendamento.NomeTecnico ?? "Técnico Alocado"
+            };
+
+            return Json(resultado);
         }
     }
 }
