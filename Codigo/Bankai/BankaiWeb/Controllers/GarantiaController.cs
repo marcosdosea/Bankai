@@ -1,5 +1,6 @@
 ﻿using BankaiWeb.Mappers;
 using BankaiWeb.Models;
+using Core;
 using Core.Service;
 using Microsoft.AspNetCore.Mvc;
 
@@ -8,10 +9,12 @@ namespace BankaiWeb.Controllers
     public class GarantiaController : Controller
     {
         private readonly IGarantiaService garantiaService;
-
-        public GarantiaController(IGarantiaService garantiaService)
+        private readonly BankaiContext context;
+        
+        public GarantiaController(IGarantiaService garantiaService, BankaiContext context)
         {
             this.garantiaService = garantiaService;
+            this.context = context;
         }
 
         // GET: Garantia
