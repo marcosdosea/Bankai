@@ -120,10 +120,14 @@ namespace BankaiWeb.Controllers
                 .Select(a => new
                 {
                     a.Id,
+                    DataFinal = (DateTime?)a.HorarioFim ?? a.Data,
                     NomeTecnico = a.IdProfissionalNavigation != null ? a.IdProfissionalNavigation.Nome : null,
                     NomeServico = a.Agendamentoservicos
                                     .Select(es => es.IdServicoNavigation.Nome)
                                     .FirstOrDefault(),
+                    ValorTransacao = a.Pagamentos
+                                     .Select(p => (decimal?)p.ValorTransacao)
+                                     .FirstOrDefault()
                 })
                 .FirstOrDefault();
 
@@ -134,7 +138,9 @@ namespace BankaiWeb.Controllers
             {
                 codigo = $"#BKS-{agendamento.Id}",
                 servico = agendamento.NomeServico ?? "Serviço Corretivo",
-                tecnico = agendamento.NomeTecnico ?? "Técnico Alocado"
+                tecnico = agendamento.NomeTecnico ?? "Técnico Alocado",
+                conclusao = agendamento.DataFinal.ToString("dd/MM/yyyy HH:mm"),
+                valor = agendamento.ValorTransacao.HasValue ? $"R$ {agendamento.ValorTransacao.Value:F2}" : "R$ 0,00"
             };
 
             return Json(resultado);
