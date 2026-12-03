@@ -57,7 +57,7 @@ namespace BankaiWEBTests.Controllers
             Assert.IsNotNull(model);
             Assert.AreEqual(5, model.CodigoAgendamento);
             Assert.AreEqual(180.00m, model.ValorTransacao);
-            Assert.AreEqual("P", model.FormaPagamento);
+            Assert.AreEqual("CC", model.FormaPagamento);
             Assert.AreEqual("AP", model.StatusPagamento);
         }
 
