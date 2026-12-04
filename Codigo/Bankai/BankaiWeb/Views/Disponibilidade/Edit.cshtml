@@ -2,25 +2,67 @@
 
 @{
     ViewData["Title"] = "Editar disponibilidade";
-    var dataMinima = Model.DataIndisponibilizade.HasValue && Model.DataIndisponibilizade.Value.Date < DateTime.Today
+    var isBloqueio = Model.DataIndisponibilizade.HasValue;
+    var isDisponivel = Model.StatusDisponibilidade == "D";
+    var dataMinima = isBloqueio && Model.DataIndisponibilizade!.Value.Date < DateTime.Today
         ? Model.DataIndisponibilizade.Value.ToString("yyyy-MM-dd")
         : DateTime.Today.ToString("yyyy-MM-dd");
+    var horarioInicioFormatado = Model.HorarioInicio?.ToString(@"hh\:mm") ?? string.Empty;
+    var horarioFimFormatado = Model.HorarioFim?.ToString(@"hh\:mm") ?? string.Empty;
+    var diaSemanaNome = Model.DiaSemana switch
+    {
+        "D" => "Domingo",
+        "SF" => "Segunda-feira",
+        "TF" => "Terça-feira",
+        "QF" => "Quarta-feira",
+        "QIF" => "Quinta-feira",
+        "SXF" => "Sexta-feira",
+        "S" => "Sábado",
+        _ => Model.DiaSemana
+    };
 }
 
-<div class="mb-4">
-    <a asp-action="Index" asp-route-idPessoa="@Model.IdPessoa" class="text-decoration-none text-secondary font-weight-bold">
-        <i class="bi bi-arrow-left"></i> Voltar para a lista
+<div class="mb-4 d-flex justify-content-between align-items-center flex-wrap gap-2">
+    <a asp-action="Index" asp-route-idPessoa="@Model.IdPessoa" class="text-decoration-none text-secondary fw-semibold">
+        <i class="bi bi-arrow-left me-1"></i> Voltar para a lista
+    </a>
+    <a asp-action="Details" asp-route-id="@Model.Id" class="text-decoration-none text-secondary small fw-semibold">
+        <i class="bi bi-eye me-1"></i> Ver detalhes
     </a>
 </div>
 
-<div class="row justify-content-center">
-    <div class="col-md-7 col-lg-6">
+<div class="row justify-content-center pb-4">
+    <div class="col-md-8 col-lg-6">
         <div class="bankai-card">
-            <h3 class="text-center font-weight-bold mb-2">Editar Disponibilidade</h3>
-            <p class="text-center text-muted small mb-4">Atualize os horários e o status deste dia da semana.</p>
+            <div class="text-center mb-4">
+                <div class="d-inline-flex align-items-center justify-content-center rounded-circle mb-2 fs-2 @(isBloqueio ? "bg-danger-subtle text-danger" : "bg-light text-warning")" style="width: 64px; height: 64px;">
+                    <i class="bi @(isBloqueio ? "bi-calendar-x" : "bi-calendar-check")"></i>
+                </div>
+                <h3 class="fw-bold mb-1">@(isBloqueio ? "Editar Bloqueio Excepcional" : "Editar Disponibilidade")</h3>
+                <p class="text-muted small mb-2">
+                    @(isBloqueio
+                        ? "Atualize os dados da janela excepcional bloqueada."
+                        : "Atualize os horários e o status de atendimento para este dia da semana.")
+                </p>
+                <div class="d-flex justify-content-center align-items-center flex-wrap gap-2">
+                    <span class="badge bg-light text-dark border px-3 py-2 rounded-pill">
+                        <i class="bi bi-person-badge me-1"></i> Profissional #@Model.IdPessoa
+                    </span>
+                    <span class="badge bg-light text-dark border px-3 py-2 rounded-pill" id="badgeDiaResumo">
+                        @diaSemanaNome
+                    </span>
+                    <span id="badgeStatusResumo" class="badge @(isDisponivel ? "bg-success-subtle text-success border border-success-subtle" : "bg-secondary-subtle text-secondary border border-secondary-subtle") px-3 py-2 rounded-pill">
+                        @(isDisponivel ? "Disponível" : "Não disponível")
+                    </span>
+                </div>
+            </div>
 
             <form asp-action="Edit" asp-route-id="@Model.Id" method="post">
-                <div asp-validation-summary="All" class="alert alert-danger small py-2 mb-3" role="alert"></div>
+                @if (!ViewData.ModelState.IsValid)
+                {
+                    <div asp-validation-summary="All" class="alert alert-danger small py-2 mb-3" role="alert"></div>
+                }
+
                 <input type="hidden" asp-for="Id" />
                 <input type="hidden" asp-for="IdPessoa" />
 
@@ -46,7 +88,7 @@
                         <label asp-for="HorarioInicio" class="form-label text-muted small fw-bold">HORÁRIO DE INÍCIO</label>
                         <div class="input-group bankai-input-group">
                             <span class="input-group-text"><i class="bi bi-clock"></i></span>
-                            <input asp-for="HorarioInicio" class="form-control" type="time" />
+                            <input asp-for="HorarioInicio" class="form-control" type="time" step="60" value="@horarioInicioFormatado" />
                         </div>
                         <span asp-validation-for="HorarioInicio" class="text-danger small"></span>
                     </div>
@@ -55,7 +97,7 @@
                         <label asp-for="HorarioFim" class="form-label text-muted small fw-bold">HORÁRIO DE TÉRMINO</label>
                         <div class="input-group bankai-input-group">
                             <span class="input-group-text"><i class="bi bi-clock-fill"></i></span>
-                            <input asp-for="HorarioFim" class="form-control" type="time" />
+                            <input asp-for="HorarioFim" class="form-control" type="time" step="60" value="@horarioFimFormatado" />
                         </div>
                         <span asp-validation-for="HorarioFim" class="text-danger small"></span>
                     </div>
@@ -73,27 +115,52 @@
                     <span asp-validation-for="StatusDisponibilidade" class="text-danger small"></span>
                 </div>
 
-                <div class="mb-3">
-                    <label asp-for="DataIndisponibilizade" class="form-label text-muted small fw-bold">DATA ESPECÍFICA (OPCIONAL)</label>
-                    <div class="input-group bankai-input-group">
-                        <span class="input-group-text"><i class="bi bi-calendar-x"></i></span>
-                        <input asp-for="DataIndisponibilizade" class="form-control" type="date" min="@dataMinima" />
+                <!-- Bloco Opcional: Janela Excepcional -->
+                <div class="bg-light p-3 rounded-3 border mb-4">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="small fw-bold text-dark">
+                            <i class="bi bi-calendar-x text-danger me-1"></i> Bloqueio Excepcional (Opcional)
+                        </span>
+                        <button type="button" id="btnLimparBloqueio" class="btn btn-sm btn-outline-secondary py-0 px-2 @(isBloqueio ? string.Empty : "d-none")">
+                            <i class="bi bi-eraser me-1"></i> Limpar
+                        </button>
                     </div>
-                    <span asp-validation-for="DataIndisponibilizade" class="text-danger small"></span>
+                    <p class="text-muted small mb-3">
+                        Preencha data e motivo juntos apenas quando este registro representar um bloqueio pontual.
+                    </p>
+
+                    <div class="mb-3">
+                        <label asp-for="DataIndisponibilizade" class="form-label text-muted small fw-bold">DATA ESPECÍFICA (OPCIONAL)</label>
+                        <div class="input-group bankai-input-group">
+                            <span class="input-group-text bg-white"><i class="bi bi-calendar-event"></i></span>
+                            <input asp-for="DataIndisponibilizade" class="form-control bg-white" type="date" min="@dataMinima" />
+                        </div>
+                        <span asp-validation-for="DataIndisponibilizade" class="text-danger small"></span>
+                        <div id="avisoSincronizacaoDia" class="form-text text-muted d-none">
+                            Dia da semana ajustado automaticamente para corresponder à data selecionada.
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <label asp-for="DescricaoIndisponibilidade" class="form-label text-muted small fw-bold">MOTIVO DA INDISPONIBILIDADE (OPCIONAL)</label>
+                            <span id="contadorMotivo" class="text-muted small">0/255</span>
+                        </div>
+                        <div class="input-group bankai-input-group">
+                            <span class="input-group-text bg-white"><i class="bi bi-card-text"></i></span>
+                            <input asp-for="DescricaoIndisponibilidade" class="form-control bg-white" maxlength="255" placeholder="Ex: Viagem Particular / Obra Externa" />
+                        </div>
+                        <span asp-validation-for="DescricaoIndisponibilidade" class="text-danger small"></span>
+                    </div>
                 </div>
 
-                <div class="mb-4">
-                    <label asp-for="DescricaoIndisponibilidade" class="form-label text-muted small fw-bold">MOTIVO DA INDISPONIBILIDADE (OPCIONAL)</label>
-                    <div class="input-group bankai-input-group">
-                        <span class="input-group-text"><i class="bi bi-card-text"></i></span>
-                        <input asp-for="DescricaoIndisponibilidade" class="form-control" maxlength="255" placeholder="Ex: Viagem Particular / Obra Externa" />
-                    </div>
-                    <span asp-validation-for="DescricaoIndisponibilidade" class="text-danger small"></span>
-                </div>
-
-                <div class="d-flex gap-2 mt-4">
-                    <button type="submit" class="btn btn-bankai flex-grow-1 py-3 fw-bold">Salvar alterações</button>
-                    <a asp-action="Index" asp-route-idPessoa="@Model.IdPessoa" class="btn btn-outline-secondary py-3 px-4 rounded-3">Cancelar</a>
+                <div class="d-flex gap-2 mt-4 pt-3 border-top">
+                    <button type="submit" class="btn btn-bankai flex-grow-1 py-3 fw-bold">
+                        <i class="bi bi-floppy-fill me-2"></i> Salvar alterações
+                    </button>
+                    <a asp-action="Index" asp-route-idPessoa="@Model.IdPessoa" class="btn btn-outline-secondary py-3 px-4 rounded-3 d-inline-flex align-items-center">
+                        Cancelar
+                    </a>
                 </div>
             </form>
         </div>
@@ -108,21 +175,113 @@
         (function () {
             const dataInput = document.getElementById("DataIndisponibilizade");
             const diaSelect = document.getElementById("DiaSemana");
+            const statusSelect = document.getElementById("StatusDisponibilidade");
+            const motivoInput = document.getElementById("DescricaoIndisponibilidade");
+            const btnLimpar = document.getElementById("btnLimparBloqueio");
+            const avisoDia = document.getElementById("avisoSincronizacaoDia");
+            const contadorMotivo = document.getElementById("contadorMotivo");
+            const badgeDia = document.getElementById("badgeDiaResumo");
+            const badgeStatus = document.getElementById("badgeStatusResumo");
             const siglas = ["D", "SF", "TF", "QF", "QIF", "SXF", "S"];
+            const nomesDias = {
+                D: "Domingo",
+                SF: "Segunda-feira",
+                TF: "Terça-feira",
+                QF: "Quarta-feira",
+                QIF: "Quinta-feira",
+                SXF: "Sexta-feira",
+                S: "Sábado"
+            };
+
+            function atualizarContador() {
+                if (!motivoInput || !contadorMotivo) {
+                    return;
+                }
+                const tamanho = String(motivoInput["value"] || "").length;
+                contadorMotivo.textContent = tamanho + "/255";
+            }
+
+            function atualizarBotaoLimpar() {
+                if (!btnLimpar) {
+                    return;
+                }
+                const temData = Boolean(dataInput && String(dataInput["value"] || ""));
+                const temMotivo = Boolean(motivoInput && String(motivoInput["value"] || "").trim());
+                btnLimpar.classList.toggle("d-none", !(temData || temMotivo));
+            }
+
+            function atualizarBadgeDia() {
+                if (!diaSelect || !badgeDia) {
+                    return;
+                }
+                const sigla = String(diaSelect["value"] || "");
+                badgeDia.textContent = nomesDias[sigla] || sigla;
+            }
+
+            function atualizarBadgeStatus() {
+                if (!statusSelect || !badgeStatus) {
+                    return;
+                }
+                const ativo = String(statusSelect["value"] || "") === "D";
+                badgeStatus.textContent = ativo ? "Disponível" : "Não disponível";
+                badgeStatus.className = ativo
+                    ? "badge bg-success-subtle text-success border border-success-subtle px-3 py-2 rounded-pill"
+                    : "badge bg-secondary-subtle text-secondary border border-secondary-subtle px-3 py-2 rounded-pill";
+            }
 
             if (dataInput && diaSelect) {
                 dataInput.addEventListener("change", function () {
                     const valor = String(dataInput["value"] || "");
-                    if (!valor) {
-                        return;
+                    if (valor) {
+                        const partes = valor.split("-");
+                        if (partes.length === 3) {
+                            const data = new Date(parseInt(partes[0], 10), parseInt(partes[1], 10) - 1, parseInt(partes[2], 10));
+                            diaSelect["value"] = siglas[data.getDay()];
+                            atualizarBadgeDia();
+                            if (avisoDia) {
+                                avisoDia.classList.remove("d-none");
+                            }
+                        }
+                    } else if (avisoDia) {
+                        avisoDia.classList.add("d-none");
                     }
-                    const partes = valor.split("-");
-                    if (partes.length === 3) {
-                        const data = new Date(parseInt(partes[0], 10), parseInt(partes[1], 10) - 1, parseInt(partes[2], 10));
-                        diaSelect["value"] = siglas[data.getDay()];
-                    }
+                    atualizarBotaoLimpar();
                 });
             }
+
+            if (diaSelect) {
+                diaSelect.addEventListener("change", atualizarBadgeDia);
+            }
+
+            if (statusSelect) {
+                statusSelect.addEventListener("change", atualizarBadgeStatus);
+            }
+
+            if (motivoInput) {
+                motivoInput.addEventListener("input", function () {
+                    atualizarContador();
+                    atualizarBotaoLimpar();
+                });
+            }
+
+            if (btnLimpar) {
+                btnLimpar.addEventListener("click", function () {
+                    if (dataInput) {
+                        dataInput["value"] = "";
+                    }
+                    if (motivoInput) {
+                        motivoInput["value"] = "";
+                    }
+                    if (avisoDia) {
+                        avisoDia.classList.add("d-none");
+                    }
+                    atualizarContador();
+                    atualizarBotaoLimpar();
+                });
+            }
+
+            atualizarContador();
+            atualizarBotaoLimpar();
         })();
     </script>
 }
