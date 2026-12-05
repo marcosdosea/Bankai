@@ -5,7 +5,8 @@ using Core.Service;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Service;
-using Service.Utils;
+using System.IO;
+using System.Linq;
 
 namespace BankaiWeb.Controllers
 {
@@ -50,23 +51,33 @@ namespace BankaiWeb.Controllers
         // POST: Garantia/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public ActionResult Create(GarantiaViewModel garantiaViewModel)
+        public async Task<ActionResult> Create(GarantiaViewModel garantiaViewModel)
         {
-            ModelState.Remove(nameof(garantiaViewModel.Foto))
+            if (garantiaViewModel.FotoUpload is { Length: > 0 })
+            {
+                var extensoesPermitidas = new[] { ".jpg", ".jpeg", ".png", ".webp" };
+                var extensao = Path.GetExtension(garantiaViewModel.FotoUpload.FileName).ToLowerInvariant();
+
+                if (!extensoesPermitidas.Contains(extensao))
+                {
+                    ModelState.AddModelError("", "Por favor, envie apenas arquivos de imagem (.png, .jpg, .jpeg, .webp).");
+                    return View(garantiaViewModel);
+                }
+
+                using var ms = new MemoryStream();
+                await garantiaViewModel.FotoUpload.CopyToAsync(ms);
+                garantiaViewModel.Foto = ms.ToArray();
+            }
+
+            ModelState.Remove(nameof(garantiaViewModel.Foto));
 
             if (!ModelState.IsValid)
                 return View(garantiaViewModel);
 
             try
             {
-                if (garantiaViewModel.FotoUpload != null)
-                {
-                    garantiaViewModel.Foto = await ValidadorImagem.ValidarEConverterImagemAsync(garantiaViewModel.FotoUpload);
-                }
-
                 var chamado = GarantiaMapper.ToEntity(garantiaViewModel);
-                _garantiaService.Create(chamado);
-
+                garantiaService.Create(chamado);
                 return RedirectToAction(nameof(Index));
             }
             catch (ArgumentException ex)
