@@ -4,6 +4,8 @@ using Core;
 using Core.Service;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Service;
+using Service.Utils;
 
 namespace BankaiWeb.Controllers
 {
@@ -50,21 +52,28 @@ namespace BankaiWeb.Controllers
         [ValidateAntiForgeryToken]
         public ActionResult Create(GarantiaViewModel garantiaViewModel)
         {
-            if (ModelState.IsValid)
+            ModelState.Remove(nameof(garantiaViewModel.Foto))
+
+            if (!ModelState.IsValid)
+                return View(garantiaViewModel);
+
+            try
             {
-                try
+                if (garantiaViewModel.FotoUpload != null)
                 {
-                    var chamado = GarantiaMapper.ToEntity(garantiaViewModel);
-                    garantiaService.Create(chamado);
-                    return RedirectToAction(nameof(Index));
+                    garantiaViewModel.Foto = await ValidadorImagem.ValidarEConverterImagemAsync(garantiaViewModel.FotoUpload);
                 }
-                catch (ArgumentException ex)
-                {
-                    // Adiciona o erro da Service diretamente na validação do campo na View
-                    ModelState.AddModelError("IdAgendamento", ex.Message);
-                }
+
+                var chamado = GarantiaMapper.ToEntity(garantiaViewModel);
+                _garantiaService.Create(chamado);
+
+                return RedirectToAction(nameof(Index));
             }
-            return View(garantiaViewModel);
+            catch (ArgumentException ex)
+            {
+                ModelState.AddModelError("", ex.Message);
+                return View(garantiaViewModel);
+            }
         }
 
         // GET: Garantia/Edit/5
