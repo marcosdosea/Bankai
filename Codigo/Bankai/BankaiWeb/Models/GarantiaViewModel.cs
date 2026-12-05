@@ -33,5 +33,8 @@ namespace BankaiWeb.Models
             "E" => "Em Execução",
             "C" => "Concluída",
         };
+
+        public IFormFile? FotoUpload { get; set; }
+        public byte[]? Foto { get; set; }
     }
 }
