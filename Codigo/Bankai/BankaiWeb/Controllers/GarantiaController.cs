@@ -110,8 +110,6 @@ namespace BankaiWeb.Controllers
         [HttpGet]
         public IActionResult ObterDetalhesAgendamento(int id)
         {
-
-            // TODO implementar busca de Datas e ValorTransacao
             if (id <= 0)
                 return NotFound();
 

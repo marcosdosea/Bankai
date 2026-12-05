@@ -148,6 +148,8 @@
                         document.getElementById("cardCodServico").textContent = data.codigo;
                         document.getElementById("cardTipoReparo").textContent = data.servico;
                         document.getElementById("cardTecnico").textContent = data.tecnico;
+                        document.getElementById("cardConclusao").textContent = data.conclusao;
+                        document.getElementById("cardValor").textContent = data.valor;
                     })
                     .catch(() => {
                         resetarCard("Não encontrado");
@@ -158,6 +160,8 @@
                 document.getElementById("cardCodServico").textContent = mensagem;
                 document.getElementById("cardTipoReparo").textContent = "--";
                 document.getElementById("cardTecnico").textContent = "--";
+                document.getElementById("cardConclusao").textContent = "--";
+                document.getElementById("cardValor").textContent = "--";
             }
 
             inputId.addEventListener("change", buscarDetalhesAgendamento);
