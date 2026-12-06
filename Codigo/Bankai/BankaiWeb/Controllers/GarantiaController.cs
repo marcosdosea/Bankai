@@ -78,6 +78,11 @@ namespace BankaiWeb.Controllers
                 ModelState.AddModelError("", ex.Message);
                 return View(garantiaViewModel);
             }
+            catch (InvalidOperationException ex)
+            {
+                ModelState.AddModelError("", ex.Message);
+                return View(garantiaViewModel);
+            }
         }
 
         // GET: Garantia/Edit/5

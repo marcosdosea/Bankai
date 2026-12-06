@@ -7,8 +7,10 @@ using System.Text;
 
 namespace BankaiWebTests
 {
+    [TestClass]
     public class ValidadorImagemTests
     {
+        [TestMethod]
         public async Task ValidarEConverterAsync_ArquivoNulo_DeveRetornarNulo()
         {
             // Act
@@ -18,9 +20,10 @@ namespace BankaiWebTests
             Assert.IsNull(resultado);
         }
 
+        [TestMethod]
         public async Task ValidarEConverterAsync_ExtensaoInvalida_DeveLancarArgumentException()
         {
-            // Arrange (simula um arquivo PDF)
+            // Arrange 
             var fileMock = new Mock<IFormFile>();
             fileMock.Setup(f => f.FileName).Returns("documento.pdf");
             fileMock.Setup(f => f.Length).Returns(1024);
@@ -32,9 +35,11 @@ namespace BankaiWebTests
 
             Assert.Contains("Formato de arquivo não suportado", ex.Message);
         }
+
+        [TestMethod]
         public async Task ValidarEConverterAsync_TamanhoExcedido_DeveLancarArgumentException()
         {
-            // Arrange (simula um arquivo maior que 5MB)
+            // Arrange 
             var fileMock = new Mock<IFormFile>();
             fileMock.Setup(f => f.FileName).Returns("imagem_gigante.png");
             fileMock.Setup(f => f.Length).Returns(6 * 1024 * 1024); // 6 MB
@@ -47,9 +52,10 @@ namespace BankaiWebTests
             Assert.Contains("máximo 5 MB", ex.Message);
         }
 
+        [TestMethod]
         public async Task ValidarEConverterAsync_ImagemValida_DeveRetornarByteArray()
         {
-            // Arrange (simula imagem PNG válida de 100 bytes)
+            // Arrange 
             var content = "conteudo da imagem ficticia";
             var fileName = "evidencia.png";
             var stream = new MemoryStream(System.Text.Encoding.UTF8.GetBytes(content));
