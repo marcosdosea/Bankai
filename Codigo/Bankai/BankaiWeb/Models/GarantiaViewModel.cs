@@ -1,4 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using Mapster;
+using System.ComponentModel.DataAnnotations;
 
 namespace BankaiWeb.Models
 {
@@ -33,5 +34,9 @@ namespace BankaiWeb.Models
             "E" => "Em Execução",
             "C" => "Concluída",
         };
+
+        [AdaptIgnore]
+        public IFormFile? FotoUpload { get; set; }
+        public byte[]? Foto { get; set; }
     }
 }
