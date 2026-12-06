@@ -80,7 +80,7 @@ namespace BankaiWebTests
         }
 
         [TestMethod]
-        public void Create_PostValido_RedirecionaParaIndex()
+        public async Task Create_PostValido_RedirecionaParaIndex()
         {
             // Arrange
             var viewModel = new GarantiaViewModel
@@ -90,8 +90,7 @@ namespace BankaiWebTests
                 StatusGarantia = "S"
             };
 
-            // Act
-            var result = controller.Create(viewModel);
+            var result = await controller.Create(viewModel);
 
             // Assert
             serviceMock.Verify(s => s.Create(It.IsAny<Chamadogarantium>()), Times.Once);
