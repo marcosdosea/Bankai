@@ -14,6 +14,8 @@ namespace BankaiWeb.Mappers
                 .Map(dest => dest.HorarioInicio, src => src.HorarioInicio.TimeOfDay)
                 .Map(dest => dest.HorarioFim, src => src.HorarioFim.TimeOfDay)
                 .Map(dest => dest.DiaSemana, src => AgendamentoService.ObterDiaSemanaString(src.Data.DayOfWeek))
+                .Map(dest => dest.NomeCliente, src => src.IdClienteNavigation.Nome)
+                .Map(dest => dest.NomeProfissional, src => src.IdProfissionalNavigation.Nome)
                 .Ignore(dest => dest.FotoUpload);
 
             // ViewModel -> Entidade

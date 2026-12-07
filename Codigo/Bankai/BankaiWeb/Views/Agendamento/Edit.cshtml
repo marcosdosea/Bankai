@@ -1,71 +1,120 @@
 @model BankaiWeb.Models.AgendamentoViewModel
 
 @{
-    ViewData["Title"] = "Editar  Agendamento";
+    ViewData["Title"] = "Editar Agendamento";
+    var idPessoa = Context.Request.Query["idPessoa"].ToString();
+    var rotaPessoa = string.IsNullOrEmpty(idPessoa) ? null : idPessoa;
 }
 
-<h1>Editar  Agendamento</h1>
-<hr />
-<div class="row">
-    <div class="col-md-4">
-        <form asp-action="Edit" method="post" enctype="multipart/form-data">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+<div class="row justify-content-center">
+    <div class="col-12 col-xl-8">
+        <!-- Container no padrão Design System Bankai -->
+        <div class="bankai-card">
 
-            <input type="hidden" asp-for="Id" />
-            <input type="hidden" asp-for="IdCliente" />
-            <input type="hidden" asp-for="IdProfissional" />
-            <div class="form-group">
-                <label asp-for="DiaSemana" class="control-label"></label>
-                <select asp-for="DiaSemana" class="form-control">
-                    <option value="">Selecione...</option>
-                    <option value="D">Domingo</option>
-                    <option value="SF">Segunda</option>
-                    <option value="TF">Terça</option>
-                    <option value="QF">Quarta</option>
-                    <option value="QIF">Quinta</option>
-                    <option value="SXF">Sexta</option>
-                    <option value="S">Sábado</option>
-                </select>
-                <span asp-validation-for="DiaSemana" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="HorarioInicio" class="control-label"></label>
-                <input asp-for="HorarioInicio" class="form-control" />
-                <span asp-validation-for="HorarioInicio" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="HorarioFim" class="control-label"></label>
-                <input asp-for="HorarioFim" class="form-control" />
-                <span asp-validation-for="HorarioFim" class="text-danger"></span>
+            <!-- Cabeçalho da Página -->
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+                <div>
+                    <h3 class="font-weight-bold mb-1">Editar Agendamento</h3>
+                    <p class="text-muted small mb-0">Altere o dia, os horários ou o tipo de cobrança do agendamento.</p>
+                </div>
+                <a href="@Url.Action("Index", "Agendamento", new { idPessoa = rotaPessoa })" class="btn btn-outline-secondary px-4 py-2">
+                    <i class="bi bi-arrow-left me-1"></i> Voltar
+                </a>
             </div>
 
-            <div class="form-group">
-                <label asp-for="TipoCobranca" class="control-label"></label>
-                <select asp-for="TipoCobranca" class="form-control">
-                    <option value="F">Fixo</option>
-                    <option value="O">Orçamento</option>
-                </select>
-                <span asp-validation-for="TipoCobranca" class="text-danger"></span>
-            </div>
+            <form asp-action="Edit" method="post" enctype="multipart/form-data">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
 
-            <div class="form-group">
-                <label asp-for="Comentario" class="control-label"></label>
-                <input asp-for="Comentario" class="form-control"/>
-            </div>
+                <input type="hidden" asp-for="Id" />
+                <input type="hidden" asp-for="IdCliente" />
+                <input type="hidden" asp-for="IdProfissional" />
+                <!-- Mantém os nomes caso a página seja exibida de novo após um erro de validação -->
+                <input type="hidden" asp-for="NomeCliente" />
+                <input type="hidden" asp-for="NomeProfissional" />
 
-            <<div class="form-group mt-3">
-                <input type="submit" value="Salvar" class="btn btn-primary" />
-            </div>
+                <!-- Cliente e Profissional (somente leitura) -->
+                <div class="border-top">
+                    <div class="row align-items-center border-bottom py-3 mx-0">
+                        <div class="col-sm-4 text-muted small fw-bold ps-0">
+                            @Html.DisplayNameFor(model => model.NomeCliente)
+                        </div>
+                        <div class="col-sm-8 fw-bold">
+                            @Html.DisplayFor(model => model.NomeCliente)
+                        </div>
+                    </div>
 
-            <div asp-validation-summary="All" class="text-danger"></div>
-        </form>
+                    <div class="row align-items-center border-bottom py-3 mx-0">
+                        <div class="col-sm-4 text-muted small fw-bold ps-0">
+                            @Html.DisplayNameFor(model => model.NomeProfissional)
+                        </div>
+                        <div class="col-sm-8 fw-bold">
+                            @Html.DisplayFor(model => model.NomeProfissional)
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Campos editáveis -->
+                <div class="row g-3 mt-2">
+                    <div class="col-12 col-md-6">
+                        <label asp-for="DiaSemana" class="form-label text-muted small fw-bold"></label>
+                        <select asp-for="DiaSemana" class="form-select">
+                            <option value="">Selecione...</option>
+                            <option value="D">Domingo</option>
+                            <option value="SF">Segunda</option>
+                            <option value="TF">Terça</option>
+                            <option value="QF">Quarta</option>
+                            <option value="QIF">Quinta</option>
+                            <option value="SXF">Sexta</option>
+                            <option value="S">Sábado</option>
+                        </select>
+                        <span asp-validation-for="DiaSemana" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-12 col-md-6">
+                        <label asp-for="TipoCobranca" class="form-label text-muted small fw-bold"></label>
+                        <select asp-for="TipoCobranca" class="form-select">
+                            <option value="F">Fixo</option>
+                            <option value="O">Orçamento</option>
+                        </select>
+                        <span asp-validation-for="TipoCobranca" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-12 col-md-6">
+                        <label asp-for="HorarioInicio" class="form-label text-muted small fw-bold"></label>
+                        <input asp-for="HorarioInicio" class="form-control" />
+                        <span asp-validation-for="HorarioInicio" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-12 col-md-6">
+                        <label asp-for="HorarioFim" class="form-label text-muted small fw-bold"></label>
+                        <input asp-for="HorarioFim" class="form-control" />
+                        <span asp-validation-for="HorarioFim" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-12">
+                        <label asp-for="Comentario" class="form-label text-muted small fw-bold"></label>
+                        <input asp-for="Comentario" class="form-control" />
+                        <span asp-validation-for="Comentario" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <!-- Ações -->
+                <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
+                    <a href="@Url.Action("Index", "Agendamento", new { idPessoa = rotaPessoa })" class="btn btn-outline-secondary px-4 py-2">
+                        Cancelar
+                    </a>
+                    <button type="submit" class="btn btn-bankai px-4 py-2">
+                        <i class="bi bi-check-lg me-1"></i> Salvar alterações
+                    </button>
+                </div>
+            </form>
+
+        </div>
     </div>
 </div>
 
-<div>
-    <a asp-action="Index">Back to List</a>
-</div>
-
 @section Scripts {
-    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
 }

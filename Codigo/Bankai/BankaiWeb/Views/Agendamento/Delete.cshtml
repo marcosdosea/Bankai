@@ -1,67 +1,94 @@
 @model BankaiWeb.Models.AgendamentoViewModel
 
 @{
-    ViewData["Title"] = "Delete";
+    ViewData["Title"] = "Cancelar Agendamento";
+    var idPessoa = Context.Request.Query["idPessoa"].ToString();
+    var rotaPessoa = string.IsNullOrEmpty(idPessoa) ? null : idPessoa;
 }
 
-<h1>Delete</h1>
+<div class="row justify-content-center">
+    <div class="col-12 col-xl-8">
+        <!-- Container no padrão Design System Bankai -->
+        <div class="bankai-card">
 
-<h3>Are you sure you want to delete this?</h3>
-<div>
-    <h4>BankaiWeb.Models.AgendamentoViewModel</h4>
-    <hr />
-    <dl class="row">
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.IdCliente)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.IdCliente)
-        </dd>
-    </dl>
-    <dl class="row">
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.IdProfissional)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.IdProfissional)
-        </dd>
-    </dl>
-    <dl class="row">
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Data)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Data)
-        </dd>
-    </dl>
-    <dl class="row">
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.HorarioInicio)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.HorarioInicio)
-        </dd>
-    </dl>
-    <dl class="row">
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.HorarioFim)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.HorarioFim)
-        </dd>
-    </dl>
+            <!-- Cabeçalho da Página -->
+            <div class="mb-4">
+                <h3 class="font-weight-bold mb-1">Cancelar Agendamento</h3>
+                <p class="text-muted small mb-0">Confira os dados abaixo e confirme se deseja cancelar este agendamento.</p>
+            </div>
 
-    <dl class="row">
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.TipoCobranca)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.TipoCobranca)
-        </dd>
-    </dl>
-    <form asp-action="Delete">
-        <input type="hidden" asp-for="Id" />
-        <input type="submit" value="Delete" class="btn btn-danger" /> |
-        <a asp-action="Index">Back to List</a>
-    </form>
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+            <!-- Lista de detalhes estilizada -->
+            <div class="border-top">
+                <div class="row align-items-center border-bottom py-3 mx-0">
+                    <div class="col-sm-4 text-muted small fw-bold ps-0">
+                        @Html.DisplayNameFor(model => model.NomeCliente)
+                    </div>
+                    <div class="col-sm-8 fw-bold">
+                        @Html.DisplayFor(model => model.NomeCliente)
+                    </div>
+                </div>
+
+                <div class="row align-items-center border-bottom py-3 mx-0">
+                    <div class="col-sm-4 text-muted small fw-bold ps-0">
+                        @Html.DisplayNameFor(model => model.NomeProfissional)
+                    </div>
+                    <div class="col-sm-8 fw-bold">
+                        @Html.DisplayFor(model => model.NomeProfissional)
+                    </div>
+                </div>
+
+                <div class="row align-items-center border-bottom py-3 mx-0">
+                    <div class="col-sm-4 text-muted small fw-bold ps-0">
+                        @Html.DisplayNameFor(model => model.Data)
+                    </div>
+                    <div class="col-sm-8">
+                        @Html.DisplayFor(model => model.Data)
+                    </div>
+                </div>
+
+                <div class="row align-items-center border-bottom py-3 mx-0">
+                    <div class="col-sm-4 text-muted small fw-bold ps-0">
+                        @Html.DisplayNameFor(model => model.HorarioInicio)
+                    </div>
+                    <div class="col-sm-8">
+                        @Html.DisplayFor(model => model.HorarioInicio)
+                    </div>
+                </div>
+
+                <div class="row align-items-center border-bottom py-3 mx-0">
+                    <div class="col-sm-4 text-muted small fw-bold ps-0">
+                        @Html.DisplayNameFor(model => model.HorarioFim)
+                    </div>
+                    <div class="col-sm-8">
+                        @Html.DisplayFor(model => model.HorarioFim)
+                    </div>
+                </div>
+
+                <div class="row align-items-center border-bottom py-3 mx-0">
+                    <div class="col-sm-4 text-muted small fw-bold ps-0">
+                        @Html.DisplayNameFor(model => model.TipoCobranca)
+                    </div>
+                    <div class="col-sm-8">
+                        <span class="badge bg-light text-dark border px-2 py-1">
+                            @Html.DisplayFor(model => model.TipoCobranca)
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ações -->
+            <form asp-action="Delete" method="post" class="d-flex justify-content-end gap-2 mt-4">
+                <input type="hidden" asp-for="Id" />
+                <a href="@Url.Action("Index", "Agendamento", new { idPessoa = rotaPessoa })" class="btn btn-outline-secondary px-4 py-2">
+                    Voltar
+                </a>
+                <button type="submit" class="btn btn-bankai px-4 py-2">
+                    <i class="bi bi-trash-fill me-1"></i> Confirmar cancelamento
+                </button>
+            </form>
+
+        </div>
+    </div>
 </div>

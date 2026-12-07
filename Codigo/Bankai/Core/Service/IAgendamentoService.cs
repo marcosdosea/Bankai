@@ -8,7 +8,7 @@ public interface IAgendamentoService
     void Edit(Agendamento agendamento);
     void Delete(int idAgendamento);
     Task Validar(Agendamento agendamento);
-    Agendamento Get(int idAgendamento);
+    Agendamento? Get(int idAgendamento);
     IEnumerable<AgendamentoDTO> GetAllByUser(int idPessoa);
     DateTime ObterDataNaSemanaAtual(string diaSemana);
     void Concluir(int idAgendamento);
