@@ -290,7 +290,6 @@ public class ServicoServiceTests
     public void ObterEspecialidades_QuandoExistemEspecialidades_DeveRetornarOrdenadasPorNome()
     {
         // Arrange
-        contexto.Especialidades.RemoveRange(contexto.Especialidades);
         contexto.Especialidades.AddRange(
             new Especialidade { Id = 10, Nome = "Hidráulica" },
             new Especialidade { Id = 11, Nome = "Elétrica" });
@@ -300,9 +299,10 @@ public class ServicoServiceTests
         var especialidades = servicoService.ObterEspecialidades().ToList();
 
         // Assert
-        Assert.HasCount(2, especialidades);
+        Assert.HasCount(3, especialidades);
         Assert.AreEqual("Elétrica", especialidades[0].Nome);
         Assert.AreEqual("Hidráulica", especialidades[1].Nome);
+        Assert.AreEqual("Serviços Gerais", especialidades[2].Nome);
     }
 
     [TestMethod]
