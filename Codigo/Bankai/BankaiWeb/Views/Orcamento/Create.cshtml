@@ -144,6 +144,9 @@
     <form asp-action="Create" enctype="multipart/form-data">
         <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
 
+        <!-- Hidden field para manter o IdAgendamento -->
+        <input asp-for="IdAgendamento" type="hidden" />
+
         <div class="row g-4 align-items-start">
             <!-- COLUNA ESQUERDA: FORMULÁRIO -->
             <div class="col-lg-8">
