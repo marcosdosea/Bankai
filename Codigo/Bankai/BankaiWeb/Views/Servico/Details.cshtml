@@ -40,11 +40,11 @@
                 }
                 <div class="row">
                     <div class="col-sm-4 text-muted small fw-bold">DESCRIÇÃO</div>
-                    <div class="col-sm-8 text-muted">@Model.Descricao</div>
+                    <div class="col-sm-8 text-muted text-break">@Model.Descricao</div>
                 </div>
             </div>
 
-            <div class="d-flex gap-2">
+            <div class="d-flex flex-column flex-sm-row flex-wrap gap-2">
                 <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-bankai flex-grow-1 py-2 fw-bold">
                     <i class="bi bi-pencil me-1"></i> Editar Serviço
                 </a>

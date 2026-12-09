@@ -75,21 +75,42 @@ namespace BankaiWeb.Controllers
         }
 
         // GET: ServicoController
-        public ActionResult Index()
+        public ActionResult Index(string? termo = null, int? idEspecialidade = null)
         {
             var servicos = servicoService.GetAll();
-            var especialidades = servicoService.ObterEspecialidades()
-                .ToDictionary(e => e.Id, e => e.Nome);
+            var especialidadesLista = servicoService.ObterEspecialidades().ToList();
+            var especialidades = especialidadesLista.ToDictionary(e => e.Id, e => e.Nome);
 
-            var servicosViewModel = ServicoMapper.ToViewModel(servicos).Select(vm =>
+            var termoLimpo = termo?.Trim();
+
+            if (idEspecialidade.HasValue && idEspecialidade.Value > 0)
             {
-                if (string.IsNullOrWhiteSpace(vm.NomeEspecialidade)
-                    && especialidades.TryGetValue(vm.IdEspecialidade, out var nomeEsp))
+                servicos = servicos.Where(s => s.IdEspecialidade == idEspecialidade.Value);
+            }
+
+            if (!string.IsNullOrWhiteSpace(termoLimpo))
+            {
+                servicos = servicos.Where(s =>
+                    s.Nome.Contains(termoLimpo, StringComparison.OrdinalIgnoreCase)
+                    || s.Descricao.Contains(termoLimpo, StringComparison.OrdinalIgnoreCase));
+            }
+
+            var servicosViewModel = ServicoMapper.ToViewModel(servicos)
+                .Select(vm =>
                 {
-                    vm.NomeEspecialidade = nomeEsp;
-                }
-                return vm;
-            }).ToList();
+                    if (string.IsNullOrWhiteSpace(vm.NomeEspecialidade)
+                        && especialidades.TryGetValue(vm.IdEspecialidade, out var nomeEsp))
+                    {
+                        vm.NomeEspecialidade = nomeEsp;
+                    }
+                    return vm;
+                })
+                .OrderBy(vm => vm.Nome, StringComparer.CurrentCultureIgnoreCase)
+                .ToList();
+
+            ViewBag.Especialidades = new SelectList(especialidadesLista, "Id", "Nome", idEspecialidade);
+            ViewBag.Termo = termoLimpo;
+            ViewBag.IdEspecialidade = idEspecialidade;
 
             return View(servicosViewModel);
         }
