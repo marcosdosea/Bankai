@@ -177,9 +177,13 @@ namespace Service
 
         /// <summary>
         /// Busca serviços aplicando filtros opcionais de termo (nome, descrição ou especialidade),
-        /// especialidade específica e disponibilidade na data desejada.
+        /// especialidade específica, disponibilidade na data desejada e presença de prestadores.
         /// </summary>
-        public IEnumerable<ServicoBuscaDTO> BuscarServicos(string? termo, int? idEspecialidade, DateTime? dataDesejada)
+        public IEnumerable<ServicoBuscaDTO> BuscarServicos(
+            string? termo,
+            int? idEspecialidade,
+            DateTime? dataDesejada,
+            bool apenasComProfissionais = false)
         {
             var consulta = context.Servicos.AsNoTracking().AsQueryable();
 
@@ -237,7 +241,7 @@ namespace Service
                     .ToHashSet();
             }
 
-            return servicos
+            var resultados = servicos
                 .Select(s =>
                 {
                     var ofertasServico = ofertas.Where(o => o.IdServico == s.Id);
@@ -257,7 +261,14 @@ namespace Service
                         QuantidadeProfissionais = listaOfertas.Select(o => o.IdPessoa).Distinct().Count(),
                         MenorPreco = listaOfertas.Count > 0 ? listaOfertas.Min(o => o.Preco) : null
                     };
-                })
+                });
+
+            if (apenasComProfissionais)
+            {
+                resultados = resultados.Where(s => s.QuantidadeProfissionais > 0);
+            }
+
+            return resultados
                 .OrderByDescending(s => s.QuantidadeProfissionais > 0)
                 .ThenBy(s => s.Nome)
                 .ToList();
@@ -265,7 +276,7 @@ namespace Service
 
         /// <summary>
         /// Busca profissionais que executam um determinado serviço, aplicando filtros de verificação,
-        /// disponibilidade para a data informada, teto de preço e ordenação.
+        /// disponibilidade para a data informada, teto de preço, cidade/bairro e ordenação.
         /// </summary>
         public IEnumerable<ProfissionalDisponivelDTO> BuscarProfissionaisPorServico(
             int idServico,
@@ -273,7 +284,8 @@ namespace Service
             string? ordenarPor = "melhor_avaliado",
             bool apenasVerificados = false,
             bool apenasDisponiveisNaData = false,
-            decimal? precoMaximo = null)
+            decimal? precoMaximo = null,
+            string? cidade = null)
         {
             var consulta = context.Profissionalservicos
                 .AsNoTracking()
@@ -287,6 +299,14 @@ namespace Service
             if (precoMaximo.HasValue && precoMaximo.Value > 0)
             {
                 consulta = consulta.Where(ps => ps.Preco <= precoMaximo.Value);
+            }
+
+            if (!string.IsNullOrWhiteSpace(cidade))
+            {
+                string cidadeLower = cidade.Trim().ToLower();
+                consulta = consulta.Where(ps =>
+                    ps.IdPessoaNavigation.Cidade.ToLower().Contains(cidadeLower) ||
+                    ps.IdPessoaNavigation.Bairro.ToLower().Contains(cidadeLower));
             }
 
             var profissionais = consulta
@@ -395,6 +415,7 @@ namespace Service
             }
 
             return lista.Any(d =>
+                !d.DataIndisponibilizade.HasValue &&
                 d.StatusDisponibilidade == StatusDisponivel &&
                 d.DiaSemana == diaSemanaSigla);
         }
