@@ -90,6 +90,74 @@ namespace BankaiWeb.Controllers.Tests
         }
 
         [TestMethod]
+        public void Index_QuandoChamado_DeveOrdenarServicosAlfabeticamentePorNome()
+        {
+            // Arrange
+            servicoServiceMock
+                .Setup(service => service.GetAll())
+                .Returns([
+                    new Servico { Id = 2, IdEspecialidade = 1, Nome = "Troca de Chuveiro", Descricao = "Substituição de resistência" },
+                    new Servico { Id = 1, IdEspecialidade = 1, Nome = "Alinhamento Elétrico", Descricao = "Revisão de quadro" }
+                ]);
+
+            // Act
+            var resultado = controller.Index();
+
+            // Assert
+            var viewResult = Assert.IsInstanceOfType<ViewResult>(resultado);
+            var servicos = Assert.IsInstanceOfType<IEnumerable<ServicoViewModel>>(viewResult.ViewData.Model).ToList();
+
+            Assert.HasCount(2, servicos);
+            Assert.AreEqual("Alinhamento Elétrico", servicos[0].Nome);
+            Assert.AreEqual("Troca de Chuveiro", servicos[1].Nome);
+        }
+
+        [TestMethod]
+        public void Index_QuandoFiltradoPorTermo_DeveRetornarApenasServicosCorrespondentes()
+        {
+            // Act
+            var resultado = controller.Index(termo: "  redes  ");
+
+            // Assert
+            var viewResult = Assert.IsInstanceOfType<ViewResult>(resultado);
+            var servicos = Assert.IsInstanceOfType<IEnumerable<ServicoViewModel>>(viewResult.ViewData.Model).ToList();
+
+            Assert.HasCount(1, servicos);
+            Assert.AreEqual("Instalação de Redes", servicos[0].Nome);
+            Assert.AreEqual("redes", controller.ViewBag.Termo);
+        }
+
+        [TestMethod]
+        public void Index_QuandoFiltradoPorEspecialidade_DeveRetornarApenasServicosDaEspecialidade()
+        {
+            // Arrange
+            servicoServiceMock
+                .Setup(service => service.ObterEspecialidades())
+                .Returns([
+                    new Especialidade { Id = 1, Nome = "Tecnologia" },
+                    new Especialidade { Id = 2, Nome = "Elétrica" }
+                ]);
+            servicoServiceMock
+                .Setup(service => service.GetAll())
+                .Returns([
+                    ObterServicoAlvo(),
+                    new Servico { Id = 3, IdEspecialidade = 2, Nome = "Troca de Disjuntor", Descricao = "Substituição no quadro elétrico" }
+                ]);
+
+            // Act
+            var resultado = controller.Index(idEspecialidade: 2);
+
+            // Assert
+            var viewResult = Assert.IsInstanceOfType<ViewResult>(resultado);
+            var servicos = Assert.IsInstanceOfType<IEnumerable<ServicoViewModel>>(viewResult.ViewData.Model).ToList();
+
+            Assert.HasCount(1, servicos);
+            Assert.AreEqual("Troca de Disjuntor", servicos[0].Nome);
+            Assert.AreEqual("Elétrica", servicos[0].NomeEspecialidade);
+            Assert.AreEqual(2, controller.ViewBag.IdEspecialidade);
+        }
+
+        [TestMethod]
         public void Details_QuandoServicoExiste_DeveRetornarViewComServico()
         {
             // Act
