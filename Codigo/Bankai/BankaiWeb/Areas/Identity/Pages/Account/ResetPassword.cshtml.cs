@@ -30,7 +30,7 @@ namespace BankaiWeb.Areas.Identity.Pages.Account
             public string Email { get; set; } = string.Empty;
 
             [Required(ErrorMessage = "Informe a nova senha.")]
-            [StringLength(100, ErrorMessage = "A senha deve ter entre {2} e {1} caracteres.", MinimumLength = 6)]
+            [StringLength(100, ErrorMessage = "A senha deve ter entre {2} e {1} caracteres.", MinimumLength = 8)]
             [DataType(DataType.Password)]
             [Display(Name = "Nova Senha")]
             public string Password { get; set; } = string.Empty;

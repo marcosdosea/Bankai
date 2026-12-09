@@ -57,7 +57,7 @@ namespace BankaiWeb
                 options.Password.RequireLowercase = false;
                 options.Password.RequireNonAlphanumeric = false;
                 options.Password.RequireUppercase = false;
-                options.Password.RequiredLength = 6;
+                options.Password.RequiredLength = 8;
 
                 // User settings
                 options.User.AllowedUserNameCharacters =

@@ -30,48 +30,93 @@
 
                 <div id="mainNavigation" class="navbar-collapse collapse">
                     <ul class="navbar-nav ms-auto gap-1 align-items-lg-center">
-                        <li class="nav-item">
-                            <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">Início</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" asp-area="" asp-controller="Servico" asp-action="Buscar">Buscar Serviços</a>
-                        </li>
                         @if (User.Identity?.IsAuthenticated == true)
                         {
                             @if (User.IsInRole(PerfilUsuario.Administrador))
                             {
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-area="" asp-controller="Painel" asp-action="Admin">Painel</a>
+                                </li>
                                 <li class="nav-item">
                                     <a class="nav-link" asp-area="" asp-controller="Pessoa" asp-action="Index">Pessoas</a>
                                 </li>
                                 <li class="nav-item">
                                     <a class="nav-link" asp-area="" asp-controller="Especialidade" asp-action="Index">Especialidades</a>
                                 </li>
-                            }
-                            @if (User.IsInRole(PerfilUsuario.Profissional) || User.IsInRole(PerfilUsuario.Administrador))
-                            {
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-area="" asp-controller="Servico" asp-action="Index">Serviços</a>
+                                </li>
                                 <li class="nav-item">
                                     <a class="nav-link" asp-area="" asp-controller="Disponibilidade" asp-action="Index">Disponibilidade</a>
                                 </li>
                                 <li class="nav-item">
-                                    <a class="nav-link" asp-area="" asp-controller="Servico" asp-action="Index">Serviços</a>
+                                    <a class="nav-link" asp-area="" asp-controller="Agendamento" asp-action="Index">Agendamentos</a>
                                 </li>
-                            }
-                            <li class="nav-item">
-                                <a class="nav-link" asp-area="" asp-controller="Agendamento" asp-action="Index">Agendamentos</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link" asp-area="" asp-controller="Avaliar" asp-action="Index">Avaliações</a>
-                            </li>
-                            @if (User.IsInRole(PerfilUsuario.Cliente) || User.IsInRole(PerfilUsuario.Administrador))
-                            {
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-area="" asp-controller="Orcamento" asp-action="Index">Orçamentos</a>
+                                </li>
                                 <li class="nav-item">
                                     <a class="nav-link" asp-area="" asp-controller="Pagamento" asp-action="Index">Pagamento</a>
                                 </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-area="" asp-controller="Avaliar" asp-action="Index">Avaliações</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-area="" asp-controller="Garantia" asp-action="Index">Garantias</a>
+                                </li>
+                            }
+                            else if (User.IsInRole(PerfilUsuario.Profissional))
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-area="" asp-controller="Painel" asp-action="Profissional">Meu Painel</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-area="" asp-controller="Servico" asp-action="Buscar">Buscar Serviços</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-area="" asp-controller="Disponibilidade" asp-action="Index">Agenda</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-area="" asp-controller="Servico" asp-action="Index">Serviços</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-area="" asp-controller="Agendamento" asp-action="Index">Agendamentos</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-area="" asp-controller="Orcamento" asp-action="Index">Orçamentos</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-area="" asp-controller="Pagamento" asp-action="Index">Pagamentos</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-area="" asp-controller="Avaliar" asp-action="Index">Avaliações</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-area="" asp-controller="Garantia" asp-action="Index">Garantias</a>
+                                </li>
+                            }
+                            else if (User.IsInRole(PerfilUsuario.Cliente))
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-area="" asp-controller="Painel" asp-action="Cliente">Meu Painel</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-area="" asp-controller="Servico" asp-action="Buscar">Buscar Serviços</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-area="" asp-controller="Agendamento" asp-action="Index">Agendamentos</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-area="" asp-controller="Pagamento" asp-action="Index">Pagamentos</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-area="" asp-controller="Avaliar" asp-action="Index">Avaliações</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-area="" asp-controller="Garantia" asp-action="Index">Garantias</a>
+                                </li>
                             }
                         }
-                        <li class="nav-item">
-                            <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Privacy">Privacidade</a>
-                        </li>
                     </ul>
                     <partial name="_LoginPartial" />
                 </div>

@@ -1,10 +1,12 @@
 using BankaiWeb.Mappers;
 using BankaiWeb.Models;
 using BankaiWeb.Utils;
+using Core;
 using Core.Service;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.EntityFrameworkCore;
 using System;
 using System.Linq;
 
@@ -74,6 +76,63 @@ namespace BankaiWeb.Controllers
                 ApenasDisponiveisNaData = apenasDisponiveisNaData,
                 PrecoMaximo = precoMaximo,
                 Profissionais = ServicoMapper.ToProfissionalResultadoViewModel(profissionais)
+            };
+
+            return View(viewModel);
+        }
+
+        // GET: Servico/PerfilProfissional/5
+        [AllowAnonymous]
+        public ActionResult PerfilProfissional(
+            int id,
+            [FromServices] BankaiContext bankaiContext,
+            [FromServices] IAvaliarService avaliarService)
+        {
+            var profissional = bankaiContext.Pessoas
+                .AsNoTracking()
+                .Include(p => p.Profissionalservicos)
+                    .ThenInclude(ps => ps.IdServicoNavigation)
+                        .ThenInclude(s => s.IdEspecialidadeNavigation)
+                .FirstOrDefault(p => p.Id == id && p.EhProfissional);
+
+            if (profissional == null)
+            {
+                return NotFound();
+            }
+
+            var avaliacoes = avaliarService.GetByProfissional(id).ToList();
+            var notaMedia = avaliarService.CalcularMediaNota(id);
+
+            var viewModel = new PerfilPublicoProfissionalViewModel
+            {
+                IdProfissional = profissional.Id,
+                Nome = profissional.Nome,
+                Verificado = profissional.RegistroTecnico != null && profissional.RegistroTecnico.Length > 0,
+                Bairro = profissional.Bairro,
+                Cidade = profissional.Cidade,
+                Estado = profissional.Estado,
+                NotaMedia = notaMedia,
+                TotalAvaliacoes = avaliacoes.Count,
+                Servicos = profissional.Profissionalservicos
+                    .Where(ps => ps.IdServicoNavigation != null)
+                    .Select(ps => new ServicoPublicoProfissionalItemViewModel
+                    {
+                        IdServico = ps.IdServico,
+                        NomeServico = ps.IdServicoNavigation.Nome,
+                        NomeEspecialidade = ps.IdServicoNavigation.IdEspecialidadeNavigation?.Nome ?? string.Empty,
+                        Preco = ps.Preco
+                    })
+                    .OrderBy(s => s.NomeServico)
+                    .ToList(),
+                AvaliacoesRecentes = avaliacoes
+                    .Take(5)
+                    .Select(a => new AvaliacaoPublicaItemViewModel
+                    {
+                        NotaMedia = Math.Round((a.Pontualidade + a.LimpezaLocal + a.QualidadeReparo) / 3.0, 1),
+                        Depoimento = a.Depoimento,
+                        DataServico = a.IdAgendamentoNavigation?.Data
+                    })
+                    .ToList()
             };
 
             return View(viewModel);

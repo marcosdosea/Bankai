@@ -1,4 +1,5 @@
 using BankaiWeb.Areas.Identity.Data;
+using BankaiWeb.Utils;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -12,11 +13,16 @@ namespace BankaiWeb.Areas.Identity.Pages.Account
     public class LoginModel : PageModel
     {
         private readonly SignInManager<UsuarioIdentity> _signInManager;
+        private readonly UserManager<UsuarioIdentity> _userManager;
         private readonly ILogger<LoginModel> _logger;
 
-        public LoginModel(SignInManager<UsuarioIdentity> signInManager, ILogger<LoginModel> logger)
+        public LoginModel(
+            SignInManager<UsuarioIdentity> signInManager,
+            UserManager<UsuarioIdentity> userManager,
+            ILogger<LoginModel> logger)
         {
             _signInManager = signInManager;
+            _userManager = userManager;
             _logger = logger;
         }
 
@@ -48,7 +54,7 @@ namespace BankaiWeb.Areas.Identity.Pages.Account
         {
             if (User.Identity?.IsAuthenticated == true)
             {
-                return LocalRedirect(ResolverReturnUrl(returnUrl));
+                return RedirecionarPorClaims(returnUrl);
             }
 
             if (!string.IsNullOrEmpty(ErrorMessage))
@@ -82,7 +88,30 @@ namespace BankaiWeb.Areas.Identity.Pages.Account
             if (result.Succeeded)
             {
                 _logger.LogInformation("Usuário autenticado com sucesso: {Email}.", emailNormalizado);
-                return LocalRedirect(ReturnUrl);
+
+                if (!EhRaizOuVazio(ReturnUrl) && Url.IsLocalUrl(ReturnUrl))
+                {
+                    return LocalRedirect(ReturnUrl);
+                }
+
+                var user = await _userManager.FindByEmailAsync(emailNormalizado);
+                if (user != null)
+                {
+                    if (await _userManager.IsInRoleAsync(user, PerfilUsuario.Administrador))
+                    {
+                        return RedirectToAction("Admin", "Painel", new { area = "" });
+                    }
+                    if (await _userManager.IsInRoleAsync(user, PerfilUsuario.Profissional))
+                    {
+                        return RedirectToAction("Profissional", "Painel", new { area = "" });
+                    }
+                    if (await _userManager.IsInRoleAsync(user, PerfilUsuario.Cliente))
+                    {
+                        return RedirectToAction("Cliente", "Painel", new { area = "" });
+                    }
+                }
+
+                return RedirectToAction("Index", "Home", new { area = "" });
             }
 
             if (result.IsLockedOut)
@@ -99,5 +128,42 @@ namespace BankaiWeb.Areas.Identity.Pages.Account
             !string.IsNullOrWhiteSpace(returnUrl) && Url.IsLocalUrl(returnUrl)
                 ? returnUrl
                 : Url.Content("~/");
+
+        private bool EhRaizOuVazio(string? returnUrl)
+        {
+            if (string.IsNullOrWhiteSpace(returnUrl))
+            {
+                return true;
+            }
+
+            var raiz = Url.Content("~/");
+            return string.Equals(returnUrl, "/", StringComparison.Ordinal)
+                || string.Equals(returnUrl, "~/", StringComparison.Ordinal)
+                || string.Equals(returnUrl, raiz, StringComparison.Ordinal);
+        }
+
+        private IActionResult RedirecionarPorClaims(string? returnUrl)
+        {
+            var resolved = ResolverReturnUrl(returnUrl);
+            if (!EhRaizOuVazio(resolved))
+            {
+                return LocalRedirect(resolved);
+            }
+
+            if (User.IsInRole(PerfilUsuario.Administrador))
+            {
+                return RedirectToAction("Admin", "Painel", new { area = "" });
+            }
+            if (User.IsInRole(PerfilUsuario.Profissional))
+            {
+                return RedirectToAction("Profissional", "Painel", new { area = "" });
+            }
+            if (User.IsInRole(PerfilUsuario.Cliente))
+            {
+                return RedirectToAction("Cliente", "Painel", new { area = "" });
+            }
+
+            return RedirectToAction("Buscar", "Servico", new { area = "" });
+        }
     }
 }

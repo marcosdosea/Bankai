@@ -1,6 +1,5 @@
 using BankaiWeb.Mappers;
 using BankaiWeb.Models;
-using BankaiWeb.Utils;
 using Core.Service;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -39,7 +38,6 @@ namespace BankaiWeb.Controllers
         }
 
         // GET: AvaliarController/Create
-        [Authorize(Roles = PerfilUsuario.ClienteOuAdmin)]
         public ActionResult Create(int idAgendamento = 0)
         {
             var avaliarViewModel = new AvaliarViewModel
@@ -52,7 +50,6 @@ namespace BankaiWeb.Controllers
         // POST: AvaliarController/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
-        [Authorize(Roles = PerfilUsuario.ClienteOuAdmin)]
         public ActionResult Create(AvaliarViewModel avaliarViewModel)
         {
             if (ModelState.IsValid)
@@ -73,7 +70,6 @@ namespace BankaiWeb.Controllers
         }
 
         // GET: AvaliarController/Edit/5
-        [Authorize(Roles = PerfilUsuario.ClienteOuAdmin)]
         public ActionResult Edit(int id)
         {
             var avaliacao = avaliarService.Get(id);
@@ -89,7 +85,6 @@ namespace BankaiWeb.Controllers
         // POST: AvaliarController/Edit/5
         [HttpPost]
         [ValidateAntiForgeryToken]
-        [Authorize(Roles = PerfilUsuario.ClienteOuAdmin)]
         public ActionResult Edit(int id, AvaliarViewModel avaliarViewModel)
         {
             if (id != avaliarViewModel.Id)
@@ -115,7 +110,6 @@ namespace BankaiWeb.Controllers
         }
 
         // GET: AvaliarController/Delete/5
-        [Authorize(Roles = PerfilUsuario.ClienteOuAdmin)]
         public ActionResult Delete(int id)
         {
             var avaliacao = avaliarService.Get(id);
@@ -132,7 +126,6 @@ namespace BankaiWeb.Controllers
         [HttpPost]
         [ValidateAntiForgeryToken]
         [ActionName(nameof(Delete))]
-        [Authorize(Roles = PerfilUsuario.ClienteOuAdmin)]
         public ActionResult DeleteConfirmed(int id)
         {
             var avaliacao = avaliarService.Get(id);

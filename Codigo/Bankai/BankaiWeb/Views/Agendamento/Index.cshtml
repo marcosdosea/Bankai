@@ -1,3 +1,4 @@
+@using BankaiWeb.Utils
 @model IEnumerable<Core.DTO.AgendamentoDTO>
 
 @{
@@ -71,7 +72,8 @@
                                     <td class="text-end">
                                         <div class="d-inline-flex align-items-center gap-1">
 
-                                            @if (item.StatusAgendamento == "Novo")
+                                            @if (item.StatusAgendamento == "Novo"
+                                                && (User.IsInRole(PerfilUsuario.Profissional) || User.IsInRole(PerfilUsuario.Administrador)))
                                             {
                                                 <form asp-action="Iniciar" asp-route-id="@item.Id" asp-route-idPessoa="@idPessoa" method="post" class="d-inline">
                                                     <button type="submit" class="btn btn-sm btn-outline-primary rounded-2" title="Iniciar">

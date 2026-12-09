@@ -8,4 +8,6 @@ public class UsuarioIdentity : IdentityUser
     [PersonalData]
     [StringLength(100)]
     public string? NomeCompleto { get; set; }
+
+    public int? IdPessoa { get; set; }
 }

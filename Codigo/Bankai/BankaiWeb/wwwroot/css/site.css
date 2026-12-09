@@ -1068,6 +1068,47 @@ input:checked + .slider {
         color: var(--accent-hover);
     }
 
+.btn-auth-neutral {
+    background-color: var(--bg-secondary);
+    color: var(--text-main);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 0.4rem 0.9rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+    .btn-auth-neutral:hover {
+        border-color: var(--border-hover);
+        background-color: var(--bg-primary);
+        color: var(--text-main);
+    }
+
+.dashboard-grid-pro {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    gap: 2rem;
+    align-items: start;
+}
+
+.dashboard-stat-card,
+.dashboard-order-card {
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+    padding: 1.25rem 1.5rem;
+}
+
+    .dashboard-order-card:hover {
+        border-color: var(--border-hover);
+    }
+
 .btn-auth-logout {
     background-color: transparent;
     color: var(--text-muted);
@@ -1095,7 +1136,8 @@ input:checked + .slider {
     .execution-container,
     .results-container,
     .manage-container,
-    .payment-container {
+    .payment-container,
+    .dashboard-grid-pro {
         grid-template-columns: 1fr;
     }
 

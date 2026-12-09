@@ -1,0 +1,133 @@
+@model BankaiWeb.Models.PerfilPublicoProfissionalViewModel
+
+@{
+    ViewData["Title"] = $"Perfil Profissional - {Model.Nome}";
+    var inicial = string.IsNullOrWhiteSpace(Model.Nome)
+        ? "P"
+        : Model.Nome.Trim().Substring(0, 1).ToUpperInvariant();
+}
+
+<div class="mb-3">
+    <a asp-action="Buscar" class="btn-back text-decoration-none d-inline-flex">
+        <i class="bi bi-arrow-left"></i> Voltar à Busca
+    </a>
+</div>
+
+<div class="results-header-banner mb-4">
+    <div class="d-flex flex-wrap align-items-center gap-3">
+        <div class="pro-avatar-circle m-0" aria-hidden="true">@inicial</div>
+        <div>
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                <h1 class="h3 fw-bold mb-0" style="color: var(--text-main);">@Model.Nome</h1>
+                @if (Model.Verificado)
+                {
+                    <span class="pro-verified-badge">
+                        <i class="bi bi-check-lg"></i> Verificado
+                    </span>
+                }
+            </div>
+
+            <div class="d-flex flex-wrap align-items-center gap-2 small">
+                <span class="fw-bold" style="color: var(--accent-color);">
+                    <i class="bi bi-star-fill"></i>
+                    @(Model.TotalAvaliacoes > 0 ? Model.NotaMedia.ToString("0.0") : "Novo")
+                </span>
+                <span class="text-muted">(@Model.TotalAvaliacoes avaliações)</span>
+
+                @if (!string.IsNullOrWhiteSpace(Model.Cidade))
+                {
+                    <span class="text-muted">•</span>
+                    <span style="color: var(--status-info);" class="fw-semibold">
+                        <i class="bi bi-geo-alt-fill"></i>
+                        @(!string.IsNullOrWhiteSpace(Model.Bairro) ? $"{Model.Bairro}, " : string.Empty)@Model.Cidade@(!string.IsNullOrWhiteSpace(Model.Estado) ? $" - {Model.Estado}" : string.Empty)
+                    </span>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2">
+        <span class="pro-chip">
+            <i class="bi bi-shield-check"></i> Garantia de 30 dias
+        </span>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-12 col-lg-7">
+        <div class="bankai-card h-100">
+            <h2 class="h5 fw-bold mb-3" style="color: var(--text-main);">
+                <i class="bi bi-tools me-1" style="color: var(--accent-color);"></i> Serviços Oferecidos
+            </h2>
+
+            @if (!Model.Servicos.Any())
+            {
+                <p class="text-muted small mb-0">Este profissional ainda não vinculou serviços padronizados ao catálogo.</p>
+            }
+            else
+            {
+                <div class="d-flex flex-column gap-3">
+                    @foreach (var servico in Model.Servicos)
+                    {
+                        <div class="dashboard-order-card d-flex flex-wrap justify-content-between align-items-center gap-2">
+                            <div>
+                                <div class="fw-bold" style="color: var(--text-main);">@servico.NomeServico</div>
+                                @if (!string.IsNullOrWhiteSpace(servico.NomeEspecialidade))
+                                {
+                                    <span class="service-badge-pill mt-1" style="padding: 0.15rem 0.6rem; font-size: 0.72rem;">
+                                        @servico.NomeEspecialidade
+                                    </span>
+                                }
+                            </div>
+                            <div class="d-flex align-items-center gap-3">
+                                <span class="fs-5 fw-bold" style="color: var(--status-success);">@servico.Preco.ToString("C")</span>
+                                <a asp-controller="Agendamento"
+                                   asp-action="Create"
+                                   asp-route-idProfissional="@Model.IdProfissional"
+                                   asp-route-idServico="@servico.IdServico"
+                                   class="btn-select-pro text-decoration-none py-2 px-3">
+                                    Contratar <i class="bi bi-arrow-right"></i>
+                                </a>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="col-12 col-lg-5">
+        <div class="bankai-card h-100">
+            <h2 class="h5 fw-bold mb-3" style="color: var(--text-main);">
+                <i class="bi bi-chat-quote-fill me-1" style="color: var(--accent-color);"></i> Avaliações Recentes
+            </h2>
+
+            @if (!Model.AvaliacoesRecentes.Any())
+            {
+                <p class="text-muted small mb-0">Ainda não há comentários publicados para este profissional.</p>
+            }
+            else
+            {
+                <div class="d-flex flex-column gap-3">
+                    @foreach (var av in Model.AvaliacoesRecentes)
+                    {
+                        <div class="dashboard-stat-card">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <span class="fw-bold small" style="color: var(--accent-color);">
+                                    <i class="bi bi-star-fill"></i> @av.NotaMedia.ToString("0.0")
+                                </span>
+                                @if (av.DataServico.HasValue)
+                                {
+                                    <span class="small text-muted">@av.DataServico.Value.ToString("dd/MM/yyyy")</span>
+                                }
+                            </div>
+                            <p class="small text-muted mb-0">
+                                @(!string.IsNullOrWhiteSpace(av.Depoimento) ? av.Depoimento : "Atendimento avaliado sem comentário adicional.")
+                            </p>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</div>

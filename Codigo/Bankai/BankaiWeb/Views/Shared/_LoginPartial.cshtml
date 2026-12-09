@@ -40,7 +40,7 @@
               class="d-inline"
               asp-area="Identity"
               asp-page="/Account/Logout"
-              asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })"
+              asp-route-returnUrl="@Url.Action("Buscar", "Servico", new { area = "" })"
               method="post">
             <button id="logout" type="submit" class="btn btn-auth-logout">
                 <i class="bi bi-box-arrow-right"></i> Sair
@@ -51,13 +51,26 @@
 else
 {
     <li class="nav-item">
-        <a class="btn btn-auth-outline" id="register" asp-area="Identity" asp-page="/Account/Register">
-            Criar Conta
+        <a class="btn btn-auth-outline"
+           id="registerProfissional"
+           asp-area="Identity"
+           asp-page="/Account/Register"
+           asp-route-perfil="@PerfilUsuario.Profissional">
+            Seja Profissional
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="btn btn-auth-neutral"
+           id="registerCliente"
+           asp-area="Identity"
+           asp-page="/Account/Register"
+           asp-route-perfil="@PerfilUsuario.Cliente">
+            Seja Cliente
         </a>
     </li>
     <li class="nav-item">
         <a class="btn btn-auth-primary" id="login" asp-area="Identity" asp-page="/Account/Login">
-            <i class="bi bi-person"></i> Entrar
+            <i class="bi bi-person"></i> Entre
         </a>
     </li>
 }

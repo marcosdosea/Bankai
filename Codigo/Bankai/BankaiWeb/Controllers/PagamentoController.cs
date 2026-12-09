@@ -4,11 +4,10 @@ using Microsoft.AspNetCore.Mvc;
 using Core.Service;
 using BankaiWeb.Models;
 using BankaiWeb.Mappers;
-using BankaiWeb.Utils;
 
 namespace BankaiWeb.Controllers
 {
-    [Authorize(Roles = PerfilUsuario.ClienteOuAdmin)]
+    [Authorize]
     public class PagamentoController : Controller
     {
         private readonly IPagamentoService _pagamentoService;

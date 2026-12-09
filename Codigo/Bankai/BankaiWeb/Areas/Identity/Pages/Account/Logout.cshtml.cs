@@ -28,7 +28,7 @@ namespace BankaiWeb.Areas.Identity.Pages.Account
                 return LocalRedirect(returnUrl);
             }
 
-            return RedirectToAction("Index", "Home", new { area = "" });
+            return RedirectToAction("Buscar", "Servico", new { area = "" });
         }
     }
 }

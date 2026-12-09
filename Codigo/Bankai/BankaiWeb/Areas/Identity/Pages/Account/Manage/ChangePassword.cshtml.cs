@@ -38,7 +38,7 @@ namespace BankaiWeb.Areas.Identity.Pages.Account.Manage
             public string OldPassword { get; set; } = string.Empty;
 
             [Required(ErrorMessage = "Informe a nova senha.")]
-            [StringLength(100, ErrorMessage = "A nova senha deve ter entre {2} e {1} caracteres.", MinimumLength = 6)]
+            [StringLength(100, ErrorMessage = "A nova senha deve ter entre {2} e {1} caracteres.", MinimumLength = 8)]
             [DataType(DataType.Password)]
             [Display(Name = "Nova Senha")]
             public string NewPassword { get; set; } = string.Empty;

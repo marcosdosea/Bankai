@@ -1,4 +1,5 @@
 using BankaiWeb.Models;
+using BankaiWeb.Utils;
 using Core;
 using Core.Service;
 using MapsterMapper;
@@ -152,6 +153,7 @@ namespace BankaiWeb.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Authorize(Roles = PerfilUsuario.ProfissionalOuAdmin)]
         public ActionResult Iniciar(int id, int idPessoa)
         {
             try

@@ -1,4 +1,5 @@
-﻿using BankaiWeb.Models;
+using BankaiWeb.Models;
+using BankaiWeb.Utils;
 using Microsoft.AspNetCore.Mvc;
 using System.Diagnostics;
 
@@ -8,7 +9,25 @@ namespace BankaiWeb.Controllers
     {
         public IActionResult Index()
         {
-            return View();
+            if (User?.Identity?.IsAuthenticated == true)
+            {
+                if (User.IsInRole(PerfilUsuario.Administrador))
+                {
+                    return RedirectToAction("Admin", "Painel");
+                }
+
+                if (User.IsInRole(PerfilUsuario.Profissional))
+                {
+                    return RedirectToAction("Profissional", "Painel");
+                }
+
+                if (User.IsInRole(PerfilUsuario.Cliente))
+                {
+                    return RedirectToAction("Cliente", "Painel");
+                }
+            }
+
+            return RedirectToAction("Buscar", "Servico");
         }
 
         public IActionResult Privacy()
