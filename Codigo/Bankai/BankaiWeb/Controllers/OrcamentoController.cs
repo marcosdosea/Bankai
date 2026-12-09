@@ -15,7 +15,7 @@ namespace BankaiWeb.Controllers
             this.orcamentoService = orcamentoService;
         }
 
-
+        
         public ActionResult Index()
         {
             var orcamentos = orcamentoService.GetAll();
@@ -23,7 +23,7 @@ namespace BankaiWeb.Controllers
             return View(orcamentosViewModel);
         }
 
-
+        
         public ActionResult Details(uint id)
         {
             var orcamento = orcamentoService.Get(id);
@@ -39,7 +39,7 @@ namespace BankaiWeb.Controllers
         }
 
 
-        public ActionResult Create(uint idAgendamento)
+        public ActionResult Create(uint idAgendamento = 0)
         {
             var orcamentoViewModel = new OrcamentoViewModel { IdAgendamento = idAgendamento };
             return View(orcamentoViewModel);
@@ -74,22 +74,34 @@ namespace BankaiWeb.Controllers
             return View(orcamentoViewModel);
         }
 
-
+        
         [HttpPost]
         [ValidateAntiForgeryToken]
         public ActionResult Edit(uint id, OrcamentoViewModel orcamentoViewModel)
         {
             ModelState.Remove(nameof(orcamentoViewModel.IdAgendamento));
+            ModelState.Remove(nameof(orcamentoViewModel.MateriaisAdicionais));
 
             if (ModelState.IsValid)
             {
+                if (orcamentoViewModel.ArquivoMateriais != null && orcamentoViewModel.ArquivoMateriais.Length > 0)
+                {
+                    using var memoryStream = new MemoryStream();
+                    orcamentoViewModel.ArquivoMateriais.CopyTo(memoryStream);
+                    orcamentoViewModel.MateriaisAdicionais = memoryStream.ToArray();
+                }
+                else if (orcamentoViewModel.MateriaisAdicionais == null)
+                {
+                    orcamentoViewModel.MateriaisAdicionais = orcamentoService.Get(id)?.MateriaisAdicionais;
+                }
+
                 Orcamento orcamento = OrcamentoMapper.ToEntity(orcamentoViewModel);
                 orcamentoService.Edit(orcamento);
             }
             return RedirectToAction(nameof(Index));
         }
 
-
+        
         public ActionResult Delete(uint id)
         {
             var orcamento = orcamentoService.Get(id);
@@ -97,7 +109,7 @@ namespace BankaiWeb.Controllers
             return View(orcamentoViewModel);
         }
 
-
+        
         [HttpPost]
         [ValidateAntiForgeryToken]
         public ActionResult Delete(OrcamentoViewModel orcamentoViewModel)

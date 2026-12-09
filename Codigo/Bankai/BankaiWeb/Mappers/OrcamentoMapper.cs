@@ -6,6 +6,16 @@ namespace BankaiWeb.Mappers
 {
     public class OrcamentoMapper
     {
+        static OrcamentoMapper()
+        {
+            TypeAdapterConfig<Orcamento, OrcamentoViewModel>
+                .NewConfig()
+                .Map(dest => dest.IdAgendamento,
+                     src => src.Agendamentos != null && src.Agendamentos.Any()
+                            ? (uint)src.Agendamentos.First().Id
+                            : 0u);
+        }
+
         public static OrcamentoViewModel ToViewModel(Orcamento orcamento)
         {
             return orcamento.Adapt<OrcamentoViewModel>();
