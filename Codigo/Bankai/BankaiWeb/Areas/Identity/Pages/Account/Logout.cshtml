@@ -1,0 +1,27 @@
+@page
+@model LogoutModel
+
+@{
+    ViewData["Title"] = "Sair";
+}
+
+<div class="auth-page-wrapper">
+    <div class="bankai-card auth-card text-center">
+        <div class="auth-status-icon auth-status-icon-accent mx-auto mb-3">
+            <i class="bi bi-box-arrow-right"></i>
+        </div>
+        <h2 class="fw-bold mb-2">Encerrar Sessão</h2>
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <p class="text-muted small mb-4">Deseja sair da sua conta na plataforma Bankai?</p>
+            <form asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Page("/", new { area = "" })" method="post">
+                <button type="submit" class="btn btn-bankai w-100 py-2 fw-bold">Confirmar saída</button>
+            </form>
+        }
+        else
+        {
+            <p class="text-muted small mb-4">Você saiu da sua conta com segurança.</p>
+            <a asp-area="" asp-controller="Home" asp-action="Index" class="btn btn-bankai w-100 py-2 fw-bold">Voltar ao início</a>
+        }
+    </div>
+</div>

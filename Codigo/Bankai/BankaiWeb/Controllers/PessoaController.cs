@@ -1,11 +1,14 @@
-﻿using BankaiWeb.Mappers;
+using BankaiWeb.Mappers;
 using BankaiWeb.Models;
+using BankaiWeb.Utils;
 using Core.Service;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace BankaiWeb.Controllers
 {
+    [Authorize]
     public class PessoaController : Controller
     {
         private readonly IPessoaService _pessoaService;
@@ -15,6 +18,7 @@ namespace BankaiWeb.Controllers
             _pessoaService = pessoaService;
         }
 
+        [Authorize(Roles = PerfilUsuario.Administrador)]
         public ActionResult Index()
         {
             var pessoas = _pessoaService.GetAll();
@@ -110,6 +114,7 @@ namespace BankaiWeb.Controllers
             return View(pessoaViewModel);
         }
 
+        [Authorize(Roles = PerfilUsuario.Administrador)]
         public ActionResult Delete(int id)
         {
             var pessoa = _pessoaService.get(id);
@@ -124,6 +129,7 @@ namespace BankaiWeb.Controllers
         [HttpPost]
         [ValidateAntiForgeryToken]
         [ActionName(nameof(Delete))]
+        [Authorize(Roles = PerfilUsuario.Administrador)]
         public ActionResult DeleteConfirmed(int id)
         {
             var pessoa = _pessoaService.get(id);

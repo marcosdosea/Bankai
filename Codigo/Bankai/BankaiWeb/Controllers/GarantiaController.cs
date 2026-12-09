@@ -1,14 +1,16 @@
-﻿using BankaiWeb.Mappers;
+using BankaiWeb.Mappers;
 using BankaiWeb.Models;
 using BankaiWeb.Utils;
 using Core;
 using Core.Service;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Service;
 
 namespace BankaiWeb.Controllers
 {
+    [Authorize]
     public class GarantiaController : Controller
     {
         private readonly IGarantiaService garantiaService;

@@ -1,6 +1,8 @@
 using BankaiWeb.Mappers;
 using BankaiWeb.Models;
+using BankaiWeb.Utils;
 using Core.Service;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using System;
@@ -8,6 +10,7 @@ using System.Linq;
 
 namespace BankaiWeb.Controllers
 {
+    [Authorize(Roles = PerfilUsuario.ProfissionalOuAdmin)]
     public class ServicoController : Controller
     {
         private readonly IServicoService servicoService;
@@ -18,6 +21,7 @@ namespace BankaiWeb.Controllers
         }
 
         // GET: Servico/Buscar
+        [AllowAnonymous]
         public ActionResult Buscar(string? termo, int? idEspecialidade, DateTime? dataDesejada)
         {
             var especialidades = servicoService.ObterEspecialidades();
@@ -36,6 +40,7 @@ namespace BankaiWeb.Controllers
         }
 
         // GET: Servico/ProfissionaisDisponiveis/5
+        [AllowAnonymous]
         public ActionResult ProfissionaisDisponiveis(
             int idServico,
             DateTime? dataDesejada,

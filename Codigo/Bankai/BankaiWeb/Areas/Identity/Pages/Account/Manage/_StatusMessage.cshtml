@@ -1,0 +1,14 @@
+@model string
+
+@if (!string.IsNullOrEmpty(Model))
+{
+    var statusClass = Model.StartsWith("Erro", StringComparison.OrdinalIgnoreCase)
+        ? "alert-danger"
+        : "alert-success";
+
+    <div class="alert @statusClass alert-dismissible fade show small py-2 mb-4" role="alert">
+        <i class="bi @(statusClass == "alert-danger" ? "bi-exclamation-triangle-fill" : "bi-check-circle-fill") me-1"></i>
+        @Model
+        <button type="button" class="btn-close btn-sm" data-bs-dismiss="alert" aria-label="Fechar"></button>
+    </div>
+}

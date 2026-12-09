@@ -1,0 +1,111 @@
+@page
+@model RegisterModel
+
+@{
+    ViewData["Title"] = "Criar Conta";
+    var ehProfissional = string.Equals(Model.Input.Perfil, PerfilUsuario.Profissional, StringComparison.Ordinal);
+}
+
+<div class="auth-page-wrapper">
+    <div class="bankai-card auth-card auth-card-wide">
+        <div class="text-center mb-4">
+            <h1 class="auth-brand-title mb-1">BANKAI</h1>
+            <p class="text-muted small mb-0">Crie sua conta para acessar os serviços da plataforma</p>
+        </div>
+
+        <form id="registerForm" asp-route-returnUrl="@Model.ReturnUrl" method="post">
+            @if (!ViewData.ModelState.IsValid)
+            {
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger small py-2 mb-3" role="alert"></div>
+            }
+
+            <div class="mb-4">
+                <label class="form-label text-muted small fw-bold text-uppercase d-block mb-2">Como deseja usar o Bankai?</label>
+                <input asp-for="Input.Perfil" type="hidden" id="inputPerfil" />
+                <div class="auth-profile-toggle" role="group" aria-label="Tipo de conta">
+                    <button type="button"
+                            id="btnPerfilCliente"
+                            class="btn bankai-toggle-btn @(!ehProfissional ? "active" : string.Empty)"
+                            onclick="selecionarPerfilAuth('@PerfilUsuario.Cliente')">
+                        <i class="bi bi-person-check me-1"></i> Quero Contratar
+                    </button>
+                    <button type="button"
+                            id="btnPerfilProfissional"
+                            class="btn bankai-toggle-btn @(ehProfissional ? "active" : string.Empty)"
+                            onclick="selecionarPerfilAuth('@PerfilUsuario.Profissional')">
+                        <i class="bi bi-tools me-1"></i> Quero Trabalhar
+                    </button>
+                </div>
+                <span asp-validation-for="Input.Perfil" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Input.NomeCompleto" class="form-label text-muted small fw-bold text-uppercase">Nome Completo</label>
+                <div class="input-group bankai-input-group">
+                    <span class="input-group-text"><i class="bi bi-person-fill"></i></span>
+                    <input asp-for="Input.NomeCompleto" class="form-control py-2" autocomplete="name" aria-required="true" placeholder="Ex: João Silva" />
+                </div>
+                <span asp-validation-for="Input.NomeCompleto" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Input.Email" class="form-label text-muted small fw-bold text-uppercase">E-mail de Acesso</label>
+                <div class="input-group bankai-input-group">
+                    <span class="input-group-text"><i class="bi bi-envelope-fill"></i></span>
+                    <input asp-for="Input.Email" class="form-control py-2" autocomplete="username" aria-required="true" placeholder="seuemail@provedor.com" />
+                </div>
+                <span asp-validation-for="Input.Email" class="text-danger small"></span>
+            </div>
+
+            <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                    <label asp-for="Input.Password" class="form-label text-muted small fw-bold text-uppercase">Senha</label>
+                    <div class="input-group bankai-input-group">
+                        <span class="input-group-text"><i class="bi bi-lock-fill"></i></span>
+                        <input asp-for="Input.Password" class="form-control py-2" autocomplete="new-password" aria-required="true" placeholder="Mín. 6 caracteres e 1 número" />
+                    </div>
+                    <span asp-validation-for="Input.Password" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="Input.ConfirmPassword" class="form-label text-muted small fw-bold text-uppercase">Confirmar Senha</label>
+                    <div class="input-group bankai-input-group">
+                        <span class="input-group-text"><i class="bi bi-shield-lock-fill"></i></span>
+                        <input asp-for="Input.ConfirmPassword" class="form-control py-2" autocomplete="new-password" aria-required="true" placeholder="Repita a senha" />
+                    </div>
+                    <span asp-validation-for="Input.ConfirmPassword" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <button id="registerSubmit" type="submit" class="btn btn-bankai w-100 py-2 fw-bold">
+                Criar Conta
+            </button>
+
+            <div class="text-center mt-4 pt-2 small text-muted">
+                Já possui uma conta?
+                <a asp-page="./Login" asp-route-returnUrl="@Model.ReturnUrl" class="auth-accent-link fw-semibold ms-1">
+                    Entrar na plataforma
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        function selecionarPerfilAuth(perfil) {
+            document.getElementById('inputPerfil').value = perfil;
+            const btnCliente = document.getElementById('btnPerfilCliente');
+            const btnProfissional = document.getElementById('btnPerfilProfissional');
+
+            if (perfil === '@PerfilUsuario.Profissional') {
+                btnProfissional.classList.add('active');
+                btnCliente.classList.remove('active');
+            } else {
+                btnCliente.classList.add('active');
+                btnProfissional.classList.remove('active');
+            }
+        }
+    </script>
+}

@@ -1,0 +1,25 @@
+@{
+    Layout = "/Views/Shared/_Layout.cshtml";
+}
+
+<div class="mb-4">
+    <h2 class="fw-bold mb-1">Minha Conta</h2>
+    <p class="text-muted small mb-0">Gerencie suas informações de acesso e segurança na plataforma Bankai.</p>
+</div>
+
+<div class="manage-container m-0 p-0 mw-100">
+    <aside class="sidebar-card h-100">
+        <div class="filter-section-title">
+            <i class="bi bi-sliders"></i> Configurações
+        </div>
+        <partial name="_ManageNav" />
+    </aside>
+
+    <section class="main-services-panel">
+        @RenderBody()
+    </section>
+</div>
+
+@section Scripts {
+    @RenderSection("Scripts", required: false)
+}

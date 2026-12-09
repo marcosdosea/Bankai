@@ -1,12 +1,13 @@
-﻿using BankaiWeb.Models;
+using BankaiWeb.Models;
 using Core;
 using Core.Service;
 using MapsterMapper;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace BankaiWeb.Controllers
 {
-
+    [Authorize]
     public class AgendamentoController : Controller
     {
         private readonly IAgendamentoService _agendamentoService;

@@ -1,11 +1,14 @@
 using BankaiWeb.Mappers;
 using BankaiWeb.Models;
+using BankaiWeb.Utils;
 using Core;
 using Core.Service;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace BankaiWeb.Controllers
 {
+    [Authorize]
     public class OrcamentoController : Controller
     {
         private readonly IOrcamentoService orcamentoService;
@@ -39,6 +42,7 @@ namespace BankaiWeb.Controllers
         }
 
 
+        [Authorize(Roles = PerfilUsuario.ProfissionalOuAdmin)]
         public ActionResult Create(uint idAgendamento = 0)
         {
             var orcamentoViewModel = new OrcamentoViewModel { IdAgendamento = idAgendamento };
@@ -48,6 +52,7 @@ namespace BankaiWeb.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Authorize(Roles = PerfilUsuario.ProfissionalOuAdmin)]
         public ActionResult Create(OrcamentoViewModel orcamentoViewModel)
         {
             if (ModelState.IsValid)
@@ -67,6 +72,7 @@ namespace BankaiWeb.Controllers
         }
 
 
+        [Authorize(Roles = PerfilUsuario.ProfissionalOuAdmin)]
         public ActionResult Edit(uint id)
         {
             var orcamento = orcamentoService.Get(id);
@@ -77,6 +83,7 @@ namespace BankaiWeb.Controllers
         
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Authorize(Roles = PerfilUsuario.ProfissionalOuAdmin)]
         public ActionResult Edit(uint id, OrcamentoViewModel orcamentoViewModel)
         {
             ModelState.Remove(nameof(orcamentoViewModel.IdAgendamento));
@@ -102,6 +109,7 @@ namespace BankaiWeb.Controllers
         }
 
         
+        [Authorize(Roles = PerfilUsuario.ProfissionalOuAdmin)]
         public ActionResult Delete(uint id)
         {
             var orcamento = orcamentoService.Get(id);
@@ -112,6 +120,7 @@ namespace BankaiWeb.Controllers
         
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Authorize(Roles = PerfilUsuario.ProfissionalOuAdmin)]
         public ActionResult Delete(OrcamentoViewModel orcamentoViewModel)
         {
             orcamentoService.Delete(orcamentoViewModel.Id);

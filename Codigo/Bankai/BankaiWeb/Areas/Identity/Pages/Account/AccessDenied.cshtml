@@ -1,0 +1,27 @@
+@page
+@model AccessDeniedModel
+
+@{
+    ViewData["Title"] = "Acesso Negado";
+}
+
+<div class="auth-page-wrapper">
+    <div class="bankai-card auth-card text-center">
+        <div class="auth-status-icon auth-status-icon-danger mx-auto mb-3">
+            <i class="bi bi-shield-exclamation"></i>
+        </div>
+        <h2 class="fw-bold mb-2">Acesso Negado</h2>
+        <p class="text-muted small mb-4">
+            Seu perfil atual não possui permissão para acessar esta funcionalidade da plataforma Bankai.
+        </p>
+
+        <div class="d-flex flex-column gap-2">
+            <a asp-area="" asp-controller="Servico" asp-action="Buscar" class="btn btn-bankai py-2 fw-bold">
+                <i class="bi bi-search me-1"></i> Ir para Buscar Serviços
+            </a>
+            <a asp-area="" asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary py-2 rounded-3">
+                Voltar ao Início
+            </a>
+        </div>
+    </div>
+</div>

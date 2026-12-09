@@ -1,7 +1,9 @@
-﻿using BankaiWeb.Mappers;
+using BankaiWeb.Mappers;
 using BankaiWeb.Models;
+using BankaiWeb.Utils;
 using Core;
 using Core.Service;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System;
 using System.Collections.Generic;
@@ -9,6 +11,7 @@ using System.Linq;
 
 namespace BankaiWeb.Controllers
 {
+    [Authorize(Roles = PerfilUsuario.ProfissionalOuAdmin)]
     public class DisponibilidadeController : Controller
     {
         private readonly IDisponibilidadeService disponibilidadeService;

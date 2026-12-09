@@ -1,0 +1,28 @@
+@page
+@model LockoutModel
+
+@{
+    ViewData["Title"] = "Conta Bloqueada";
+}
+
+<div class="auth-page-wrapper">
+    <div class="bankai-card auth-card text-center">
+        <div class="auth-status-icon auth-status-icon-danger mx-auto mb-3">
+            <i class="bi bi-lock-fill"></i>
+        </div>
+        <h2 class="fw-bold mb-2">Conta Temporariamente Bloqueada</h2>
+        <p class="text-muted small mb-4">
+            Por segurança, sua conta foi bloqueada por 5 minutos após múltiplas tentativas de acesso incorretas.
+            Aguarde alguns instantes e tente novamente.
+        </p>
+
+        <div class="d-flex flex-column gap-2">
+            <a asp-page="./ForgotPassword" class="btn btn-bankai py-2 fw-bold">
+                Redefinir minha senha
+            </a>
+            <a asp-page="./Login" class="btn btn-outline-secondary py-2 rounded-3">
+                Voltar para o login
+            </a>
+        </div>
+    </div>
+</div>
