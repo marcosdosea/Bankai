@@ -1,8 +1,10 @@
 using BankaiWeb.Models;
 using Core;
 using Core.Service;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Moq;
+using System.IO;
 
 namespace BankaiWeb.Controllers.Tests;
 
@@ -242,6 +244,55 @@ public class OrcamentoControllerTests
         orcamentoServiceMock.Verify(
             service => service.Edit(It.IsAny<Orcamento>()),
             Times.Once);
+    }
+
+    [TestMethod]
+    public void Edit_QuandoEnviaNovaImagem_DeveAtualizarMateriaisAdicionais()
+    {
+        var modelo = CriarModeloDeOrcamentoExistente();
+        var bytesImagem = new byte[] { 1, 2, 3, 4 };
+        var stream = new MemoryStream(bytesImagem);
+        modelo.ArquivoMateriais = new FormFile(stream, 0, bytesImagem.Length, "ArquivoMateriais", "materiais.png");
+
+        Orcamento? orcamentoEditado = null;
+        orcamentoServiceMock
+            .Setup(service => service.Edit(It.IsAny<Orcamento>()))
+            .Callback<Orcamento>(orcamento => orcamentoEditado = orcamento);
+
+        var resultado = controller.Edit(modelo.Id, modelo);
+
+        VerificarRedirecionamentoParaIndex(resultado);
+        Assert.IsNotNull(orcamentoEditado);
+        CollectionAssert.AreEqual(bytesImagem, orcamentoEditado.MateriaisAdicionais);
+        orcamentoServiceMock.Verify(service => service.Edit(It.IsAny<Orcamento>()), Times.Once);
+    }
+
+    [TestMethod]
+    public void Edit_QuandoNaoEnviaNovaImagem_DevePreservarImagemExistente()
+    {
+        var bytesExistentes = new byte[] { 9, 8, 7 };
+        orcamentoServiceMock
+            .Setup(service => service.Get(2))
+            .Returns(new Orcamento
+            {
+                Id = 2,
+                ValorProposto = 600.00m,
+                Validade = 14,
+                Descricao = "Orçamento para instalação de iluminação",
+                MateriaisAdicionais = bytesExistentes
+            });
+
+        var modelo = CriarModeloDeOrcamentoExistente();
+        Orcamento? orcamentoEditado = null;
+        orcamentoServiceMock
+            .Setup(service => service.Edit(It.IsAny<Orcamento>()))
+            .Callback<Orcamento>(orcamento => orcamentoEditado = orcamento);
+
+        var resultado = controller.Edit(modelo.Id, modelo);
+
+        VerificarRedirecionamentoParaIndex(resultado);
+        Assert.IsNotNull(orcamentoEditado);
+        CollectionAssert.AreEqual(bytesExistentes, orcamentoEditado.MateriaisAdicionais);
     }
 
     [TestMethod]

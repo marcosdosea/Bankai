@@ -97,12 +97,14 @@ namespace Service
             context.SaveChanges();
         }
 
-        /// <summary>
+        
         /// Obtem um orçamento específico pelo seu ID. Retorna null se não encontrado.           
         /// </summary>
         public Orcamento? Get(uint Id)
         {
-            return context.Orcamentos.FirstOrDefault(o => o.Id == Id);
+            return context.Orcamentos
+                .Include(o => o.Agendamentos)
+                .FirstOrDefault(o => o.Id == Id);
         }
 
         public void Delete(uint Id)
@@ -132,7 +134,9 @@ namespace Service
         /// </summary>
         public IEnumerable<Orcamento> GetAll()
         {
-            return context.Orcamentos.AsNoTracking();
+            return context.Orcamentos
+                .Include(o => o.Agendamentos)
+                .AsNoTracking();
         }
 
 
