@@ -20,19 +20,26 @@ namespace Service
         /// <returns>Id do chamado de garantia criado</returns>
         public uint Create(Chamadogarantium chamado)
         {
-            // 1. Validação da Descrição
             if (string.IsNullOrWhiteSpace(chamado.Descricao))
                 throw new ArgumentException("A descrição do chamado de garantia é obrigatória.");
 
-            // 2. Validação da Existência do Agendamento
-            var agendamentoExiste = context.Agendamentos.Any(a => a.Id == chamado.IdAgendamento);
-            if (!agendamentoExiste)
+            var agendamento = context.Agendamentos.FirstOrDefault(a => a.Id == chamado.IdAgendamento);
+            if (agendamento == null)
             {
                 throw new ArgumentException($"O agendamento com ID #{chamado.IdAgendamento} não foi encontrado no sistema.");
             }
 
+            if (agendamento.StatusAgendamento != "Concluido")
+            {
+                throw new InvalidOperationException("Só é possível solicitar garantia para agendamentos que já foram concluídos.");
+            }
+
+            chamado.DataChamado = DateTime.Now;
+            chamado.StatusGarantia = "S"; 
+
             context.Add(chamado);
             context.SaveChanges();
+
             return (uint)chamado.Id;
         }
 

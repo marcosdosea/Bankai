@@ -1,9 +1,11 @@
 ﻿using BankaiWeb.Mappers;
 using BankaiWeb.Models;
+using BankaiWeb.Utils;
 using Core;
 using Core.Service;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Service;
 
 namespace BankaiWeb.Controllers
 {
@@ -48,23 +50,39 @@ namespace BankaiWeb.Controllers
         // POST: Garantia/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public ActionResult Create(GarantiaViewModel garantiaViewModel)
+        public async Task<ActionResult> Create(GarantiaViewModel garantiaViewModel)
         {
-            if (ModelState.IsValid)
+            ModelState.Remove(nameof(garantiaViewModel.Foto));
+
+            try
             {
-                try
-                {
-                    var chamado = GarantiaMapper.ToEntity(garantiaViewModel);
-                    garantiaService.Create(chamado);
-                    return RedirectToAction(nameof(Index));
-                }
-                catch (ArgumentException ex)
-                {
-                    // Adiciona o erro da Service diretamente na validação do campo na View
-                    ModelState.AddModelError("IdAgendamento", ex.Message);
-                }
+                garantiaViewModel.Foto = await ValidadorImagem.ValidarEConverterAsync(garantiaViewModel.FotoUpload);
             }
-            return View(garantiaViewModel);
+            catch (ArgumentException ex)
+            {
+                ModelState.AddModelError("", ex.Message);
+                return View(garantiaViewModel);
+            }
+
+            if (!ModelState.IsValid)
+                return View(garantiaViewModel);
+
+            try
+            {
+                var chamado = GarantiaMapper.ToEntity(garantiaViewModel);
+                garantiaService.Create(chamado);
+                return RedirectToAction(nameof(Index));
+            }
+            catch (ArgumentException ex)
+            {
+                ModelState.AddModelError("", ex.Message);
+                return View(garantiaViewModel);
+            }
+            catch (InvalidOperationException ex)
+            {
+                ModelState.AddModelError("", ex.Message);
+                return View(garantiaViewModel);
+            }
         }
 
         // GET: Garantia/Edit/5
