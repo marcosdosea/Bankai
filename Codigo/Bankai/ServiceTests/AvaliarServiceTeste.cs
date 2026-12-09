@@ -371,6 +371,23 @@ namespace Service.Tests
         }
 
         [TestMethod]
+        public void GetAgendamentoParaAvaliacao_QuandoExiste_DeveRetornarComProfissional()
+        {
+            var agendamento = avaliarService.GetAgendamentoParaAvaliacao(2);
+
+            Assert.IsNotNull(agendamento);
+            Assert.IsNotNull(agendamento.IdProfissionalNavigation);
+            Assert.AreEqual("Marcos Silva", agendamento.IdProfissionalNavigation.Nome);
+        }
+
+        [TestMethod]
+        public void GetAgendamentoParaAvaliacao_QuandoIdInvalidoOuInexistente_DeveRetornarNulo()
+        {
+            Assert.IsNull(avaliarService.GetAgendamentoParaAvaliacao(0));
+            Assert.IsNull(avaliarService.GetAgendamentoParaAvaliacao(999));
+        }
+
+        [TestMethod]
         public void GetByProfissional_QuandoExistemAvaliacoes_DeveRetornarOrdenadasPorMaisRecentes()
         {
             avaliarService.Avaliar(2, 5, 5, 5, "Segunda avaliação");

@@ -11,6 +11,7 @@ namespace Core.Service
         IEnumerable<Avaliacao> GetAll();
         Avaliacao Avaliar(int idAgendamento, int pontualidade, int limpezaLocal, int qualidadeReparo, string? depoimento = null);
         Avaliacao? GetByAgendamento(int idAgendamento);
+        Agendamento? GetAgendamentoParaAvaliacao(int idAgendamento);
         IEnumerable<Avaliacao> GetByProfissional(int idProfissional);
         IEnumerable<Avaliacao> GetByCliente(int idCliente);
         IEnumerable<Agendamento> GetPendentesPorCliente(int idCliente);
