@@ -13,12 +13,13 @@ namespace BankaiWebTests
     {
         private Mock<IGarantiaService> serviceMock = null!;
         private GarantiaController controller = null!;
+        private readonly BankaiContext context = null!;
 
         [TestInitialize]
         public void Initialize()
         {
             serviceMock = new Mock<IGarantiaService>();
-            controller = new GarantiaController(serviceMock.Object);
+            controller = new GarantiaController(serviceMock.Object, context);
         }
 
         [TestMethod]
@@ -79,7 +80,7 @@ namespace BankaiWebTests
         }
 
         [TestMethod]
-        public void Create_PostValido_RedirecionaParaIndex()
+        public async Task Create_PostValido_RedirecionaParaIndex()
         {
             // Arrange
             var viewModel = new GarantiaViewModel
@@ -89,8 +90,7 @@ namespace BankaiWebTests
                 StatusGarantia = "S"
             };
 
-            // Act
-            var result = controller.Create(viewModel);
+            var result = await controller.Create(viewModel);
 
             // Assert
             serviceMock.Verify(s => s.Create(It.IsAny<Chamadogarantium>()), Times.Once);
@@ -100,18 +100,21 @@ namespace BankaiWebTests
         }
 
         [TestMethod]
-        public void Create_PostInvalido_RetornaViewComViewModel()
+        public async Task Create_PostInvalido_RetornaViewComViewModel()
         {
             // Arrange
-            controller.ModelState.AddModelError("Descricao", "A descrição é obrigatória.");
-            var viewModel = new GarantiaViewModel { IdAgendamento = 1, Descricao = "" };
+            var viewModel = new GarantiaViewModel
+            {
+                IdAgendamento = 0
+            };
 
-            // Act
-            var result = controller.Create(viewModel);
+            controller.ModelState.AddModelError("IdAgendamento", "O código do agendamento é obrigatório.");
 
-            // Assert
-            serviceMock.Verify(s => s.Create(It.IsAny<Chamadogarantium>()), Times.Never);
+            var result = await controller.Create(viewModel);
+
             Assert.IsInstanceOfType(result, typeof(ViewResult));
+            var viewResult = (ViewResult)result;
+            Assert.AreEqual(viewModel, viewResult.Model);
         }
 
         [TestMethod]

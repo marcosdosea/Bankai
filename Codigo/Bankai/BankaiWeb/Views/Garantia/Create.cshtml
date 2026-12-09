@@ -118,10 +118,54 @@
     @{
         await Html.RenderPartialAsync("_ValidationScriptsPartial");
     }
+
     <script>
-        document.getElementById('fotoInput').addEventListener('change', function () {
-            const fileName = this.files[0] ? this.files[0].name : 'Nenhum arquivo selecionado';
-            document.getElementById('fileSelectedName').textContent = fileName;
+        document.addEventListener("DOMContentLoaded", function () {
+            const inputId = document.getElementById("IdAgendamento");
+            const fileInput = document.getElementById('fotoInput');
+
+            if (fileInput) {
+                fileInput.addEventListener('change', function () {
+                    const fileName = this.files && this.files.length > 0 ? this.files[0].name : 'Nenhum arquivo selecionado';
+                    document.getElementById('fileSelectedName').textContent = fileName;
+                });
+            }
+
+            function buscarDetalhesAgendamento() {
+                const id = inputId.value;
+
+                if (!id || id <= 0) {
+                    resetarCard("--");
+                    return;
+                }
+
+                fetch(`/Garantia/ObterDetalhesAgendamento?id=${id}`)
+                    .then(response => {
+                        if (!response.ok) throw new Error("Agendamento não encontrado");
+                        return response.json();
+                    })
+                    .then(data => {
+                        document.getElementById("cardCodServico").textContent = data.codigo;
+                        document.getElementById("cardTipoReparo").textContent = data.servico;
+                        document.getElementById("cardTecnico").textContent = data.tecnico;
+                        document.getElementById("cardConclusao").textContent = data.conclusao;
+                        document.getElementById("cardValor").textContent = data.valor;
+                    })
+                    .catch(() => {
+                        resetarCard("Não encontrado");
+                    });
+            }
+
+            function resetarCard(mensagem) {
+                document.getElementById("cardCodServico").textContent = mensagem;
+                document.getElementById("cardTipoReparo").textContent = "--";
+                document.getElementById("cardTecnico").textContent = "--";
+                document.getElementById("cardConclusao").textContent = "--";
+                document.getElementById("cardValor").textContent = "--";
+            }
+
+            inputId.addEventListener("change", buscarDetalhesAgendamento);
+            inputId.addEventListener("blur", buscarDetalhesAgendamento);
         });
     </script>
 }
