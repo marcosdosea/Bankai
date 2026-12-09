@@ -19,7 +19,10 @@
             </p>
 
             <form asp-action="Create">
-                <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+                @if (!ViewData.ModelState.IsValid)
+                {
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger small py-2 mb-3" role="alert"></div>
+                }
 
                 <div class="mb-3">
                     <label asp-for="IdEspecialidade" class="form-label text-muted small fw-bold text-uppercase">Especialidade</label>

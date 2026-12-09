@@ -22,22 +22,27 @@ public class ServicoServiceTests
 
         contexto = new BankaiContext(opcoes);
 
+        contexto.Especialidades.Add(new Especialidade { Id = 1, Nome = "Serviços Gerais" });
+
         contexto.Servicos.AddRange(
             new Servico
             {
                 Id = 1,
+                IdEspecialidade = 1,
                 Nome = "Instalação Elétrica Residencial",
                 Descricao = "Instalação de tomadas, interruptores e fiação"
             },
             new Servico
             {
                 Id = 2,
+                IdEspecialidade = 1,
                 Nome = "Reparo Hidráulico",
                 Descricao = "Troca de torneiras, reparo de vazamentos e canos"
             },
             new Servico
             {
                 Id = 3,
+                IdEspecialidade = 1,
                 Nome = "Pintura de Parede",
                 Descricao = "Pintura interna e externa com preparação de superfície"
             });
@@ -60,6 +65,7 @@ public class ServicoServiceTests
         var servico = new Servico
         {
             Id = 4,
+            IdEspecialidade = 1,
             Nome = "Manutenção de Ar Condicionado",
             Descricao = "Limpeza de filtros e verificação de gás refrigerante"
         };
@@ -78,6 +84,7 @@ public class ServicoServiceTests
         var servicoEsperado = new Servico
         {
             Id = 4,
+            IdEspecialidade = 1,
             Nome = "Manutenção de Ar Condicionado",
             Descricao = "Limpeza de filtros e verificação de gás refrigerante"
         };
@@ -292,9 +299,116 @@ public class ServicoServiceTests
         var especialidades = servicoService.ObterEspecialidades().ToList();
 
         // Assert
-        Assert.HasCount(2, especialidades);
+        Assert.HasCount(3, especialidades);
         Assert.AreEqual("Elétrica", especialidades[0].Nome);
         Assert.AreEqual("Hidráulica", especialidades[1].Nome);
+        Assert.AreEqual("Serviços Gerais", especialidades[2].Nome);
+    }
+
+    [TestMethod]
+    public void Create_QuandoNomeDuplicado_DeveLancarInvalidOperationException()
+    {
+        // Arrange
+        var servicoDuplicado = new Servico
+        {
+            IdEspecialidade = 1,
+            Nome = "  reparo hidráulico  ",
+            Descricao = "Descrição alternativa"
+        };
+
+        // Act & Assert
+        Assert.ThrowsExactly<InvalidOperationException>(() => servicoService.Create(servicoDuplicado));
+    }
+
+    [TestMethod]
+    public void Create_QuandoEspecialidadeInexistente_DeveLancarArgumentException()
+    {
+        // Arrange
+        var servico = new Servico
+        {
+            IdEspecialidade = 999,
+            Nome = "Instalação de Cerca Elétrica",
+            Descricao = "Instalação completa com central de choque"
+        };
+
+        // Act & Assert
+        Assert.ThrowsExactly<ArgumentException>(() => servicoService.Create(servico));
+    }
+
+    [TestMethod]
+    public void Edit_QuandoOutraInstanciaComMesmoId_DeveAtualizarServicoRastreado()
+    {
+        // Arrange
+        var rastreado = servicoService.Get(3);
+        Assert.IsNotNull(rastreado);
+
+        var servicoEditado = new Servico
+        {
+            Id = 3,
+            IdEspecialidade = 1,
+            Nome = "  Pintura Premium  ",
+            Descricao = "  Pintura acrílica lavável  "
+        };
+
+        // Act
+        servicoService.Edit(servicoEditado);
+
+        // Assert
+        var atualizado = servicoService.Get(3);
+        Assert.IsNotNull(atualizado);
+        Assert.AreEqual("Pintura Premium", atualizado.Nome);
+        Assert.AreEqual("Pintura acrílica lavável", atualizado.Descricao);
+    }
+
+    [TestMethod]
+    public void Edit_QuandoNomeDuplicadoEmOutroServico_DeveLancarInvalidOperationException()
+    {
+        // Arrange
+        var servicoEditado = new Servico
+        {
+            Id = 3,
+            IdEspecialidade = 1,
+            Nome = "Reparo Hidráulico",
+            Descricao = "Tentativa de duplicar nome"
+        };
+
+        // Act & Assert
+        Assert.ThrowsExactly<InvalidOperationException>(() => servicoService.Edit(servicoEditado));
+    }
+
+    [TestMethod]
+    public void Delete_QuandoServicoPossuiProfissionalVinculado_DeveLancarInvalidOperationException()
+    {
+        // Arrange
+        contexto.Profissionalservicos.Add(new Profissionalservico
+        {
+            IdPessoa = 50,
+            IdServico = 1,
+            Preco = 150m
+        });
+        contexto.SaveChanges();
+
+        // Act & Assert
+        Assert.ThrowsExactly<InvalidOperationException>(() => servicoService.Delete(1));
+        Assert.IsNotNull(servicoService.Get(1));
+    }
+
+    [TestMethod]
+    public void Delete_QuandoServicoPossuiAgendamentoVinculado_DeveLancarInvalidOperationException()
+    {
+        // Arrange
+        contexto.Agendamentoservicos.Add(new Agendamentoservico
+        {
+            IdAgendamento = 10,
+            IdServico = 2,
+            DescricaoServico = "Reparo agendado",
+            StatusServico = "E"
+        });
+        contexto.SaveChanges();
+
+        // Act & Assert
+        Assert.ThrowsExactly<InvalidOperationException>(() => servicoService.Delete(2));
+        Assert.IsNotNull(servicoService.Get(2));
     }
 
     [TestMethod]

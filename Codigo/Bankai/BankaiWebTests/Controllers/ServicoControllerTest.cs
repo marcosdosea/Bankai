@@ -2,7 +2,9 @@ using BankaiWeb.Models;
 using Core;
 using Core.DTO;
 using Core.Service;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using Moq;
 
 namespace BankaiWeb.Controllers.Tests
@@ -38,7 +40,10 @@ namespace BankaiWeb.Controllers.Tests
                 .Setup(service => service.ObterEspecialidades())
                 .Returns([new Especialidade { Id = 1, Nome = "Tecnologia" }]);
 
-            controller = new ServicoController(servicoServiceMock.Object);
+            controller = new ServicoController(servicoServiceMock.Object)
+            {
+                TempData = new TempDataDictionary(new DefaultHttpContext(), Mock.Of<ITempDataProvider>())
+            };
         }
 
         [TestMethod]
@@ -278,8 +283,87 @@ namespace BankaiWeb.Controllers.Tests
 
             // Assert
             VerificarRedirecionamentoParaIndex(resultado);
+            Assert.AreEqual("Serviço excluído com sucesso.", controller.TempData["MensagemSucesso"]);
 
             servicoServiceMock.Verify(service => service.Delete(modelo.Id), Times.Once);
+        }
+
+        [TestMethod]
+        public void Create_QuandoServicoLancaErroDeDominio_DeveRetornarViewComErroNoModelState()
+        {
+            // Arrange
+            var modelo = CriarModeloDeNovoServico();
+            servicoServiceMock
+                .Setup(service => service.Create(It.IsAny<Servico>()))
+                .Throws(new InvalidOperationException("Já existe um serviço cadastrado com este nome."));
+
+            // Act
+            var resultado = controller.Create(modelo);
+
+            // Assert
+            var viewResult = Assert.IsInstanceOfType<ViewResult>(resultado);
+            Assert.AreEqual(modelo, viewResult.ViewData.Model);
+            Assert.IsFalse(controller.ModelState.IsValid);
+            Assert.AreEqual(
+                "Já existe um serviço cadastrado com este nome.",
+                controller.ModelState[string.Empty]?.Errors.First().ErrorMessage);
+        }
+
+        [TestMethod]
+        public void Edit_QuandoServicoLancaErroDeDominio_DeveRetornarViewComErroNoModelState()
+        {
+            // Arrange
+            var modelo = CriarModeloDeServicoExistente();
+            servicoServiceMock
+                .Setup(service => service.Edit(It.IsAny<Servico>()))
+                .Throws(new InvalidOperationException("Já existe um serviço cadastrado com este nome."));
+
+            // Act
+            var resultado = controller.Edit(modelo);
+
+            // Assert
+            var viewResult = Assert.IsInstanceOfType<ViewResult>(resultado);
+            Assert.AreEqual(modelo, viewResult.ViewData.Model);
+            Assert.IsFalse(controller.ModelState.IsValid);
+            Assert.AreEqual(
+                "Já existe um serviço cadastrado com este nome.",
+                controller.ModelState[string.Empty]?.Errors.First().ErrorMessage);
+        }
+
+        [TestMethod]
+        public void Delete_QuandoRequisicaoPostEServicoNaoExiste_DeveRetornarNotFound()
+        {
+            // Arrange
+            var modelo = new ServicoViewModel { Id = 999 };
+
+            // Act
+            var resultado = controller.Delete(modelo);
+
+            // Assert
+            Assert.IsInstanceOfType<NotFoundResult>(resultado);
+            servicoServiceMock.Verify(service => service.Delete(It.IsAny<int>()), Times.Never);
+        }
+
+        [TestMethod]
+        public void Delete_QuandoServicoPossuiVinculos_DeveRetornarViewComErroNoModelState()
+        {
+            // Arrange
+            var modelo = CriarModeloDeServicoExistente();
+            servicoServiceMock
+                .Setup(service => service.Delete(modelo.Id))
+                .Throws(new InvalidOperationException("Não é possível excluir este serviço pois existem profissionais ou agendamentos vinculados a ele."));
+
+            // Act
+            var resultado = controller.Delete(modelo);
+
+            // Assert
+            var viewResult = Assert.IsInstanceOfType<ViewResult>(resultado);
+            var modelRetornado = Assert.IsInstanceOfType<ServicoViewModel>(viewResult.ViewData.Model);
+            Assert.AreEqual(modelo.Id, modelRetornado.Id);
+            Assert.IsFalse(controller.ModelState.IsValid);
+            Assert.AreEqual(
+                "Não é possível excluir este serviço pois existem profissionais ou agendamentos vinculados a ele.",
+                controller.ModelState[string.Empty]?.Errors.First().ErrorMessage);
         }
 
         [TestMethod]

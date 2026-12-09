@@ -41,6 +41,11 @@
                 </div>
             </div>
 
+            @if (!ViewData.ModelState.IsValid)
+            {
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger small py-2 mb-3" role="alert"></div>
+            }
+
             <form asp-action="Delete">
                 <input type="hidden" asp-for="Id" />
                 <div class="d-flex gap-2">

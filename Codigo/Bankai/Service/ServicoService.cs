@@ -12,6 +12,9 @@ namespace Service
     {
         private const string StatusDisponivel = "D";
         private const string StatusIndisponivel = "ND";
+        private const int TamanhoMinimoNome = 3;
+        private const int TamanhoMaximoNome = 50;
+        private const int TamanhoMaximoDescricao = 255;
 
         private readonly BankaiContext context;
 
@@ -27,6 +30,7 @@ namespace Service
         /// <returns>O id do serviço criado.</returns>
         public int Create(Servico servico)
         {
+            ValidarParaPersistencia(servico, isEdicao: false);
             context.Add(servico);
             context.SaveChanges();
             return servico.Id;
@@ -38,7 +42,26 @@ namespace Service
         /// <param name="servico">O serviço a ser atualizado.</param>
         public void Edit(Servico servico)
         {
-            context.Update(servico);
+            ValidarParaPersistencia(servico, isEdicao: true);
+
+            var servicoRastreado = context.Servicos.Local
+                .FirstOrDefault(s => s.Id == servico.Id);
+
+            if (servicoRastreado == null)
+            {
+                bool existe = context.Servicos.AsNoTracking().Any(s => s.Id == servico.Id);
+                if (!existe)
+                {
+                    throw new InvalidOperationException("O serviço informado não foi encontrado.");
+                }
+
+                context.Update(servico);
+            }
+            else
+            {
+                context.Entry(servicoRastreado).CurrentValues.SetValues(servico);
+            }
+
             context.SaveChanges();
         }
 
@@ -50,10 +73,57 @@ namespace Service
         public void Delete(int id)
         {
             var servico = context.Servicos.Find(id);
-            if (servico != null)
+            if (servico == null)
             {
-                context.Remove(servico);
-                context.SaveChanges();
+                return;
+            }
+
+            bool possuiProfissionais = context.Profissionalservicos.Any(ps => ps.IdServico == id);
+            bool possuiAgendamentos = context.Agendamentoservicos.Any(a => a.IdServico == id);
+
+            if (possuiProfissionais || possuiAgendamentos)
+            {
+                throw new InvalidOperationException(
+                    "Não é possível excluir este serviço pois existem profissionais ou agendamentos vinculados a ele.");
+            }
+
+            context.Remove(servico);
+            context.SaveChanges();
+        }
+
+        private void ValidarParaPersistencia(Servico servico, bool isEdicao)
+        {
+            if (servico == null)
+            {
+                throw new ArgumentNullException(nameof(servico), "O serviço não pode ser nulo.");
+            }
+
+            servico.Nome = servico.Nome?.Trim() ?? string.Empty;
+            servico.Descricao = servico.Descricao?.Trim() ?? string.Empty;
+
+            if (string.IsNullOrWhiteSpace(servico.Nome) || servico.Nome.Length < TamanhoMinimoNome || servico.Nome.Length > TamanhoMaximoNome)
+            {
+                throw new ArgumentException($"O nome do serviço deve ter entre {TamanhoMinimoNome} e {TamanhoMaximoNome} caracteres.");
+            }
+
+            if (string.IsNullOrWhiteSpace(servico.Descricao) || servico.Descricao.Length > TamanhoMaximoDescricao)
+            {
+                throw new ArgumentException($"A descrição do serviço é obrigatória e deve ter no máximo {TamanhoMaximoDescricao} caracteres.");
+            }
+
+            if (servico.IdEspecialidade <= 0 || !context.Especialidades.AsNoTracking().Any(e => e.Id == servico.IdEspecialidade))
+            {
+                throw new ArgumentException("Selecione uma especialidade válida.");
+            }
+
+            string nomeNormalizado = servico.Nome.ToLower();
+            bool nomeDuplicado = context.Servicos
+                .AsNoTracking()
+                .Any(s => s.Nome.ToLower() == nomeNormalizado && (!isEdicao || s.Id != servico.Id));
+
+            if (nomeDuplicado)
+            {
+                throw new InvalidOperationException("Já existe um serviço cadastrado com este nome.");
             }
         }
 
