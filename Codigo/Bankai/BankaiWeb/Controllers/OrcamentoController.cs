@@ -15,7 +15,7 @@ namespace BankaiWeb.Controllers
             this.orcamentoService = orcamentoService;
         }
 
-        
+
         public ActionResult Index()
         {
             var orcamentos = orcamentoService.GetAll();
@@ -23,7 +23,7 @@ namespace BankaiWeb.Controllers
             return View(orcamentosViewModel);
         }
 
-        
+
         public ActionResult Details(uint id)
         {
             var orcamento = orcamentoService.Get(id);
@@ -38,10 +38,10 @@ namespace BankaiWeb.Controllers
             return View(orcamentoViewModel);
         }
 
-        
-        public ActionResult Create()
+
+        public ActionResult Create(uint idAgendamento)
         {
-            var orcamentoViewModel = new OrcamentoViewModel();
+            var orcamentoViewModel = new OrcamentoViewModel { IdAgendamento = idAgendamento };
             return View(orcamentoViewModel);
         }
 
@@ -74,7 +74,7 @@ namespace BankaiWeb.Controllers
             return View(orcamentoViewModel);
         }
 
-        
+
         [HttpPost]
         [ValidateAntiForgeryToken]
         public ActionResult Edit(uint id, OrcamentoViewModel orcamentoViewModel)
@@ -89,7 +89,7 @@ namespace BankaiWeb.Controllers
             return RedirectToAction(nameof(Index));
         }
 
-        
+
         public ActionResult Delete(uint id)
         {
             var orcamento = orcamentoService.Get(id);
@@ -97,7 +97,7 @@ namespace BankaiWeb.Controllers
             return View(orcamentoViewModel);
         }
 
-        
+
         [HttpPost]
         [ValidateAntiForgeryToken]
         public ActionResult Delete(OrcamentoViewModel orcamentoViewModel)
