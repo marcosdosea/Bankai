@@ -3,8 +3,13 @@
 @{
     ViewData["Title"] = "Contratar Serviço";
     var dataFormatada = Model.DataDesejada?.ToString("yyyy-MM-dd");
+    var dataMinimaHoje = DateTime.Today.ToString("yyyy-MM-dd");
     var especialidades = Model.Especialidades ?? Enumerable.Empty<BankaiWeb.Models.EspecialidadeViewModel>();
-    var resultados = Model.Resultados ?? Enumerable.Empty<BankaiWeb.Models.ServicoResultadoViewModel>();
+    var resultados = (Model.Resultados ?? Enumerable.Empty<BankaiWeb.Models.ServicoResultadoViewModel>()).ToList();
+    var possuiFiltro = !string.IsNullOrWhiteSpace(Model.Termo)
+        || (Model.IdEspecialidade.HasValue && Model.IdEspecialidade.Value > 0)
+        || Model.DataDesejada.HasValue
+        || Model.ApenasComProfissionais;
 }
 
 <div class="search-hero-wrapper">
@@ -35,16 +40,28 @@
             <div class="search-pill-field">
                 <i class="bi bi-calendar-event" aria-hidden="true"></i>
                 <label class="visually-hidden" asp-for="DataDesejada"></label>
-                <input asp-for="DataDesejada" type="date" value="@dataFormatada" />
+                <input asp-for="DataDesejada" type="date" min="@dataMinimaHoje" value="@dataFormatada" />
             </div>
         </div>
 
-        <div class="d-flex justify-content-center align-items-center gap-3 mt-3">
+        <div class="d-flex flex-wrap justify-content-center align-items-center gap-3 mt-3">
+            <div class="form-check m-0">
+                <input class="form-check-input"
+                       type="checkbox"
+                       id="chkApenasComProfissionais"
+                       name="apenasComProfissionais"
+                       value="true"
+                       checked="@(Model.ApenasComProfissionais ? "checked" : null)" />
+                <label class="form-check-label small fw-semibold text-muted" for="chkApenasComProfissionais">
+                    Apenas com prestadores disponíveis
+                </label>
+            </div>
+
             <button type="submit" class="btn btn-bankai px-5 py-2">
                 <i class="bi bi-search me-1"></i> Buscar
             </button>
 
-            @if (!string.IsNullOrWhiteSpace(Model.Termo) || Model.IdEspecialidade.HasValue || Model.DataDesejada.HasValue)
+            @if (possuiFiltro)
             {
                 <a asp-action="Buscar" class="btn-view-profile">Limpar filtros</a>
             }
@@ -62,6 +79,7 @@
                     <a asp-action="Buscar"
                        asp-route-termo="@Model.Termo"
                        asp-route-dataDesejada="@dataFormatada"
+                       asp-route-apenasComProfissionais="@(Model.ApenasComProfissionais ? "true" : null)"
                        class="btn-view-profile">
                         Mostrar todas
                     </a>
@@ -78,6 +96,7 @@
                            asp-route-idEspecialidade="@(isAtiva ? null : espId)"
                            asp-route-termo="@Model.Termo"
                            asp-route-dataDesejada="@dataFormatada"
+                           asp-route-apenasComProfissionais="@(Model.ApenasComProfissionais ? "true" : null)"
                            class="specialty-filter-card text-decoration-none @(isAtiva ? "active" : string.Empty)">
                             <i class="bi bi-wrench-adjustable-circle-fill" aria-hidden="true"></i>
                             <span class="flex-grow-1">@esp.Nome</span>
@@ -96,7 +115,7 @@
     <div>
         <div class="d-flex justify-content-between align-items-center mb-3">
             <h2 class="h5 fw-semibold text-muted m-0">Serviços</h2>
-            <span class="small text-muted">@resultados.Count() resultado(s)</span>
+            <span class="small text-muted">@resultados.Count resultado(s)</span>
         </div>
 
         @if (!resultados.Any())
@@ -121,6 +140,9 @@
                         <a asp-action="ProfissionaisDisponiveis"
                            asp-route-idServico="@item.Id"
                            asp-route-dataDesejada="@dataFormatada"
+                           asp-route-termoBusca="@Model.Termo"
+                           asp-route-idEspecialidadeBusca="@Model.IdEspecialidade"
+                           asp-route-apenasComProfissionaisBusca="@(Model.ApenasComProfissionais ? "true" : null)"
                            class="service-search-card text-decoration-none">
                             <div>
                                 <div class="d-flex justify-content-between align-items-start gap-2 mb-2">

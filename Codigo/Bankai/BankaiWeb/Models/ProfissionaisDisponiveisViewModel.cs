@@ -42,6 +42,14 @@ namespace BankaiWeb.Models
         [Range(0, 999999.99, ErrorMessage = "Informe um valor máximo válido.")]
         public decimal? PrecoMaximo { get; set; }
 
+        [Display(Name = "Cidade ou Bairro")]
+        [StringLength(50, ErrorMessage = "O filtro de localização deve ter no máximo {1} caracteres.")]
+        public string? Cidade { get; set; }
+
+        public string? TermoBusca { get; set; }
+        public int? IdEspecialidadeBusca { get; set; }
+        public bool ApenasComProfissionaisBusca { get; set; }
+
         public IEnumerable<ProfissionalResultadoViewModel> Profissionais { get; set; } = new List<ProfissionalResultadoViewModel>();
     }
 }

@@ -443,7 +443,7 @@ namespace BankaiWeb.Controllers.Tests
                 .Setup(s => s.ObterEspecialidades())
                 .Returns([new Especialidade { Id = 1, Nome = "Elétrica" }]);
             servicoServiceMock
-                .Setup(s => s.BuscarServicos("Chuveiro", 1, data))
+                .Setup(s => s.BuscarServicos("Chuveiro", 1, data, false))
                 .Returns([
                     new ServicoBuscaDTO
                     {
@@ -466,11 +466,31 @@ namespace BankaiWeb.Controllers.Tests
             Assert.AreEqual("Chuveiro", model.Termo);
             Assert.AreEqual(1, model.IdEspecialidade);
             Assert.AreEqual(data, model.DataDesejada);
+            Assert.IsFalse(model.ApenasComProfissionais);
             Assert.IsInstanceOfType<IEnumerable<EspecialidadeViewModel>>(model.Especialidades);
             Assert.AreEqual(1, model.Especialidades.Count());
             Assert.AreEqual(1, model.Resultados.Count());
             servicoServiceMock.Verify(s => s.ObterEspecialidades(), Times.Once);
-            servicoServiceMock.Verify(s => s.BuscarServicos("Chuveiro", 1, data), Times.Once);
+            servicoServiceMock.Verify(s => s.BuscarServicos("Chuveiro", 1, data, false), Times.Once);
+        }
+
+        [TestMethod]
+        public void Buscar_QuandoApenasComProfissionaisAtivo_DeveRepassarFiltroParaService()
+        {
+            // Arrange
+            servicoServiceMock
+                .Setup(s => s.BuscarServicos("Chuveiro", 1, null, true))
+                .Returns(Enumerable.Empty<ServicoBuscaDTO>());
+
+            // Act
+            var resultado = controller.Buscar("  Chuveiro  ", 1, null, apenasComProfissionais: true);
+
+            // Assert
+            var viewResult = Assert.IsInstanceOfType<ViewResult>(resultado);
+            var model = Assert.IsInstanceOfType<BuscarServicoViewModel>(viewResult.ViewData.Model);
+            Assert.AreEqual("Chuveiro", model.Termo);
+            Assert.IsTrue(model.ApenasComProfissionais);
+            servicoServiceMock.Verify(s => s.BuscarServicos("Chuveiro", 1, null, true), Times.Once);
         }
 
         [TestMethod]
@@ -479,7 +499,7 @@ namespace BankaiWeb.Controllers.Tests
             // Arrange
             var data = new DateTime(2026, 11, 20);
             servicoServiceMock
-                .Setup(s => s.BuscarProfissionaisPorServico(1, data, "menor_preco", true, false, 200m))
+                .Setup(s => s.BuscarProfissionaisPorServico(1, data, "menor_preco", true, false, 200m, null))
                 .Returns([
                     new ProfissionalDisponivelDTO
                     {
@@ -508,6 +528,41 @@ namespace BankaiWeb.Controllers.Tests
         }
 
         [TestMethod]
+        public void ProfissionaisDisponiveis_QuandoFiltradoPorCidadeEContextoDeBusca_DevePreservarFiltrosNoViewModel()
+        {
+            // Arrange
+            var data = new DateTime(2026, 12, 20);
+            servicoServiceMock
+                .Setup(s => s.BuscarProfissionaisPorServico(1, data, "melhor_avaliado", false, true, null, "Aracaju"))
+                .Returns(Enumerable.Empty<ProfissionalDisponivelDTO>());
+
+            // Act
+            var resultado = controller.ProfissionaisDisponiveis(
+                idServico: 1,
+                dataDesejada: data,
+                ordenarPor: "melhor_avaliado",
+                apenasVerificados: false,
+                apenasDisponiveisNaData: true,
+                precoMaximo: -10m,
+                cidade: "  Aracaju  ",
+                termoBusca: "  Limpeza  ",
+                idEspecialidadeBusca: 1,
+                apenasComProfissionaisBusca: true);
+
+            // Assert
+            var viewResult = Assert.IsInstanceOfType<ViewResult>(resultado);
+            var model = Assert.IsInstanceOfType<ProfissionaisDisponiveisViewModel>(viewResult.ViewData.Model);
+            Assert.AreEqual("Aracaju", model.Cidade);
+            Assert.IsNull(model.PrecoMaximo);
+            Assert.AreEqual("Limpeza", model.TermoBusca);
+            Assert.AreEqual(1, model.IdEspecialidadeBusca);
+            Assert.IsTrue(model.ApenasComProfissionaisBusca);
+            servicoServiceMock.Verify(
+                s => s.BuscarProfissionaisPorServico(1, data, "melhor_avaliado", false, true, null, "Aracaju"),
+                Times.Once);
+        }
+
+        [TestMethod]
         public void ProfissionaisDisponiveis_QuandoServicoNaoExiste_DeveRetornarNotFound()
         {
             // Act
@@ -519,7 +574,7 @@ namespace BankaiWeb.Controllers.Tests
             servicoServiceMock.Verify(
                 s => s.BuscarProfissionaisPorServico(
                     It.IsAny<int>(), It.IsAny<DateTime?>(), It.IsAny<string?>(),
-                    It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<decimal?>()),
+                    It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<decimal?>(), It.IsAny<string?>()),
                 Times.Never);
         }
 

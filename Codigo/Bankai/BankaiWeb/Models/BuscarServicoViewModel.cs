@@ -28,6 +28,9 @@ namespace BankaiWeb.Models
         [DataType(DataType.Date)]
         public DateTime? DataDesejada { get; set; }
 
+        [Display(Name = "Apenas com prestadores disponíveis")]
+        public bool ApenasComProfissionais { get; set; }
+
         public IEnumerable<EspecialidadeViewModel> Especialidades { get; set; } = new List<EspecialidadeViewModel>();
         public IEnumerable<ServicoResultadoViewModel> Resultados { get; set; } = new List<ServicoResultadoViewModel>();
     }
