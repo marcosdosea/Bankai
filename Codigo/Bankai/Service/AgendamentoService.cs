@@ -68,9 +68,12 @@ public class AgendamentoService : IAgendamentoService
     /// </summary>
     /// <param name="idAgendamento"></param>
     /// <returns>Dados agendamento</returns>
-    public Agendamento Get(int idAgendamento)
+    public Agendamento? Get(int idAgendamento)
     {
-        return _context.Agendamentos.Find(idAgendamento);
+        return _context.Agendamentos
+            .Include(a => a.IdClienteNavigation)
+            .Include(a => a.IdProfissionalNavigation)
+            .FirstOrDefault(a => a.Id == idAgendamento);
     }
 
     public IEnumerable <AgendamentoDTO> GetAllByUser(int idPessoa)

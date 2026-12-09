@@ -10,10 +10,14 @@ namespace BankaiWeb.Models
         [Display(Name = "Cliente")]
         [Range(1, int.MaxValue, ErrorMessage = "O cliente é obrigatório")]
         public int IdCliente { get; set; }
+        [Display(Name = "NomeCliente")]
+        public string? NomeCliente { get; set; } = null!;
 
         [Display(Name = "Profissional")]
         [Range(1, int.MaxValue, ErrorMessage = "O profissional é obrigatório")]
         public int IdProfissional { get; set; }
+        [Display(Name = "NomeProfissional")]
+        public string? NomeProfissional { get; set; } = null!;
 
         [Display(Name = "Dia da semana")]
         [Required(ErrorMessage = "O dia da semana é obrigatório")]

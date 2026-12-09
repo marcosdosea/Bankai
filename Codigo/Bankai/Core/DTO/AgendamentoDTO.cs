@@ -8,8 +8,10 @@ namespace Core.DTO
         public int Id { get; set; }
 
         public int IdCliente { get; set; }
+        [Display(Name = "Cliente")]
         public string NomeCliente { get; set; } = null!;
         public int IdProfissional { get; set; }
+        [Display(Name = "Profissional")]
         public string NomeProfissional { get; set; } = null!;
 
         [Display(Name = "Situação")]
