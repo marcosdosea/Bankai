@@ -13,12 +13,13 @@ namespace BankaiWebTests
     {
         private Mock<IGarantiaService> serviceMock = null!;
         private GarantiaController controller = null!;
+        private readonly BankaiContext context = null!;
 
         [TestInitialize]
         public void Initialize()
         {
             serviceMock = new Mock<IGarantiaService>();
-            controller = new GarantiaController(serviceMock.Object);
+            controller = new GarantiaController(serviceMock.Object, context);
         }
 
         [TestMethod]
