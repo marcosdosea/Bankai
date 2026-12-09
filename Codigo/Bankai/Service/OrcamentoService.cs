@@ -110,6 +110,17 @@ namespace Service
             var orcamento = context.Orcamentos.Find((int)Id);
             if (orcamento != null)
             {
+                // 1. Encontra os agendamentos que usam este orçamento e limpa o vínculo
+                var agendamentosVinculados = context.Agendamentos
+                    .Where(a => a.IdOrcamento == (int)Id)
+                    .ToList();
+
+                foreach (var agendamento in agendamentosVinculados)
+                {
+                    agendamento.IdOrcamento = null;
+                }
+
+                // 2. Agora o orçamento pode ser apagado sem violar a Foreign Key
                 context.Remove(orcamento);
                 context.SaveChanges();
             }
