@@ -121,9 +121,17 @@ namespace BankaiWeb.Controllers
         {
             if (ModelState.IsValid)
             {
-                var servico = ServicoMapper.ToEntity(servicoViewModel);
-                servicoService.Create(servico);
-                return RedirectToAction(nameof(Index));
+                try
+                {
+                    var servico = ServicoMapper.ToEntity(servicoViewModel);
+                    servicoService.Create(servico);
+                    DefinirMensagemSucesso("Serviço cadastrado com sucesso.");
+                    return RedirectToAction(nameof(Index));
+                }
+                catch (Exception ex) when (ex is ArgumentException || ex is InvalidOperationException)
+                {
+                    ModelState.AddModelError(string.Empty, ex.Message);
+                }
             }
             CarregarEspecialidades(servicoViewModel.IdEspecialidade);
             return View(servicoViewModel);
@@ -149,9 +157,17 @@ namespace BankaiWeb.Controllers
         {
             if (ModelState.IsValid)
             {
-                var servico = ServicoMapper.ToEntity(servicoViewModel);
-                servicoService.Edit(servico);
-                return RedirectToAction(nameof(Index));
+                try
+                {
+                    var servico = ServicoMapper.ToEntity(servicoViewModel);
+                    servicoService.Edit(servico);
+                    DefinirMensagemSucesso("Serviço atualizado com sucesso.");
+                    return RedirectToAction(nameof(Index));
+                }
+                catch (Exception ex) when (ex is ArgumentException || ex is InvalidOperationException)
+                {
+                    ModelState.AddModelError(string.Empty, ex.Message);
+                }
             }
             CarregarEspecialidades(servicoViewModel.IdEspecialidade);
             return View(servicoViewModel);
@@ -174,14 +190,37 @@ namespace BankaiWeb.Controllers
         [ValidateAntiForgeryToken]
         public ActionResult Delete(ServicoViewModel servicoViewModel)
         {
-            servicoService.Delete(servicoViewModel.Id);
-            return RedirectToAction(nameof(Index));
+            var existente = servicoService.Get(servicoViewModel.Id);
+            if (existente == null)
+            {
+                return NotFound();
+            }
+
+            try
+            {
+                servicoService.Delete(servicoViewModel.Id);
+                DefinirMensagemSucesso("Serviço excluído com sucesso.");
+                return RedirectToAction(nameof(Index));
+            }
+            catch (InvalidOperationException ex)
+            {
+                ModelState.AddModelError(string.Empty, ex.Message);
+                return View(ServicoMapper.ToViewModel(existente));
+            }
         }
 
         private void CarregarEspecialidades(int? idEspecialidadeSelecionada = null)
         {
             var especialidades = servicoService.ObterEspecialidades();
             ViewBag.Especialidades = new SelectList(especialidades, "Id", "Nome", idEspecialidadeSelecionada);
+        }
+
+        private void DefinirMensagemSucesso(string mensagem)
+        {
+            if (TempData != null)
+            {
+                TempData["MensagemSucesso"] = mensagem;
+            }
         }
     }
 }

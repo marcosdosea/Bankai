@@ -28,6 +28,15 @@
                 </div>
             </div>
 
+            @if (TempData["MensagemSucesso"] is string mensagemSucesso && !string.IsNullOrWhiteSpace(mensagemSucesso))
+            {
+                <div class="alert alert-success alert-dismissible fade show small d-flex align-items-center mb-4" role="alert">
+                    <i class="bi bi-check-circle-fill me-2"></i>
+                    <span>@mensagemSucesso</span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
+                </div>
+            }
+
             <!-- Estado Vazio -->
             @if (!lista.Any())
             {
