@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 
 namespace BankaiWeb.Models
 {
@@ -59,5 +59,8 @@ namespace BankaiWeb.Models
         // Arquivo enviado pelo formulário
         [Display(Name = "Foto")]
         public IFormFile? FotoUpload { get; set; }
+
+        // Serviço selecionado na busca (opcional)
+        public int? IdServico { get; set; }
     }
 }

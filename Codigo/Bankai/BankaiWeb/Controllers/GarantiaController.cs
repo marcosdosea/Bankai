@@ -46,6 +46,13 @@ namespace BankaiWeb.Controllers
                 DataChamado = DateTime.Now,
                 StatusGarantia = "S"
             };
+
+            var idAgendamentoQuery = HttpContext?.Request?.Query["idAgendamento"].ToString();
+            if (int.TryParse(idAgendamentoQuery, out var idAgendamento) && idAgendamento > 0)
+            {
+                garantiaViewModel.IdAgendamento = idAgendamento;
+            }
+
             return View(garantiaViewModel);
         }
 

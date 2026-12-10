@@ -3,7 +3,9 @@
 
 @{
     ViewData["Title"] = "Gestão de Agendamentos";
-    var idPessoa = Context.Request.Query["idPessoa"].ToString();
+    var idPessoa = !string.IsNullOrWhiteSpace(Context.Request.Query["idPessoa"].ToString())
+        ? Context.Request.Query["idPessoa"].ToString()
+        : (ViewBag.IdPessoaAtual?.ToString() ?? string.Empty);
 }
 
 <div class="row justify-content-center">

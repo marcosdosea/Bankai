@@ -1,4 +1,4 @@
-﻿@model BankaiWeb.Models.GarantiaViewModel
+@model BankaiWeb.Models.GarantiaViewModel
 
 @{
     ViewData["Title"] = "Abertura de Chamado Corretivo";
@@ -166,6 +166,10 @@
 
             inputId.addEventListener("change", buscarDetalhesAgendamento);
             inputId.addEventListener("blur", buscarDetalhesAgendamento);
+
+            if (inputId && parseInt(inputId.value || "0", 10) > 0) {
+                buscarDetalhesAgendamento();
+            }
         });
     </script>
 }

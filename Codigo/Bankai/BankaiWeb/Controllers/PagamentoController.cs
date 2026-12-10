@@ -1,6 +1,10 @@
 using System;
+using System.Linq;
+using Core;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using Core.Service;
 using BankaiWeb.Models;
 using BankaiWeb.Mappers;
@@ -37,6 +41,63 @@ namespace BankaiWeb.Controllers
         [HttpGet]
         public IActionResult RealizarPagamento(int idAgendamento, decimal valor = 0, string servico = "", string profissional = "")
         {
+            if (idAgendamento > 0 && (valor <= 0 || string.IsNullOrWhiteSpace(servico) || string.IsNullOrWhiteSpace(profissional)))
+            {
+                var bankaiContext = HttpContext?.RequestServices?.GetService<BankaiContext>();
+                if (bankaiContext != null)
+                {
+                    var agendamento = bankaiContext.Agendamentos
+                        .AsNoTracking()
+                        .Include(a => a.IdProfissionalNavigation)
+                        .Include(a => a.IdOrcamentoNavigation)
+                        .Include(a => a.Agendamentoservicos)
+                            .ThenInclude(ags => ags.IdServicoNavigation)
+                        .FirstOrDefault(a => a.Id == idAgendamento);
+
+                    if (agendamento != null)
+                    {
+                        if (string.IsNullOrWhiteSpace(profissional))
+                        {
+                            profissional = agendamento.IdProfissionalNavigation?.Nome ?? string.Empty;
+                        }
+
+                        if (string.IsNullOrWhiteSpace(servico))
+                        {
+                            var nomesServicos = agendamento.Agendamentoservicos
+                                .Select(ags => ags.IdServicoNavigation?.Nome)
+                                .Where(n => !string.IsNullOrWhiteSpace(n))
+                                .ToList();
+
+                            servico = nomesServicos.Count > 0
+                                ? string.Join(", ", nomesServicos)
+                                : "Serviço Agendado";
+                        }
+
+                        if (valor <= 0)
+                        {
+                            if (agendamento.IdOrcamentoNavigation != null && agendamento.IdOrcamentoNavigation.ValorProposto > 0)
+                            {
+                                valor = agendamento.IdOrcamentoNavigation.ValorProposto;
+                            }
+                            else
+                            {
+                                var idsServicos = agendamento.Agendamentoservicos
+                                    .Select(ags => ags.IdServico)
+                                    .ToList();
+
+                                if (idsServicos.Count > 0)
+                                {
+                                    valor = bankaiContext.Profissionalservicos
+                                        .AsNoTracking()
+                                        .Where(ps => ps.IdPessoa == agendamento.IdProfissional && idsServicos.Contains(ps.IdServico))
+                                        .Sum(ps => ps.Preco);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
             var viewModel = new PagamentoViewModel
             {
                 CodigoAgendamento = idAgendamento,
