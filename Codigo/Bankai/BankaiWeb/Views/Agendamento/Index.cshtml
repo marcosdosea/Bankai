@@ -1,8 +1,11 @@
+@using BankaiWeb.Utils
 @model IEnumerable<Core.DTO.AgendamentoDTO>
 
 @{
     ViewData["Title"] = "Gestão de Agendamentos";
-    var idPessoa = Context.Request.Query["idPessoa"].ToString();
+    var idPessoa = !string.IsNullOrWhiteSpace(Context.Request.Query["idPessoa"].ToString())
+        ? Context.Request.Query["idPessoa"].ToString()
+        : (ViewBag.IdPessoaAtual?.ToString() ?? string.Empty);
 }
 
 <div class="row justify-content-center">
@@ -71,7 +74,8 @@
                                     <td class="text-end">
                                         <div class="d-inline-flex align-items-center gap-1">
 
-                                            @if (item.StatusAgendamento == "Novo")
+                                            @if (item.StatusAgendamento == "Novo"
+                                                && (User.IsInRole(PerfilUsuario.Profissional) || User.IsInRole(PerfilUsuario.Administrador)))
                                             {
                                                 <form asp-action="Iniciar" asp-route-id="@item.Id" asp-route-idPessoa="@idPessoa" method="post" class="d-inline">
                                                     <button type="submit" class="btn btn-sm btn-outline-primary rounded-2" title="Iniciar">

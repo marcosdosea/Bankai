@@ -1,0 +1,80 @@
+@model BankaiWeb.Models.PainelAdminViewModel
+
+@{
+    ViewData["Title"] = "Painel Administrativo";
+}
+
+<div class="mb-4">
+    <h1 class="h2 fw-bold mb-1" style="color: var(--text-main);">Painel Administrativo</h1>
+    <p class="text-muted small mb-0">
+        Bem-vindo, <strong>@Model.NomeUsuario</strong>. Gerencie usuários, catálogo, agenda e operações da plataforma Bankai.
+    </p>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <div class="dashboard-stat-card">
+            <span class="text-muted small fw-bold text-uppercase d-block mb-1">Pessoas</span>
+            <span class="fs-3 fw-bold" style="color: var(--text-main);">@Model.TotalPessoas</span>
+            <div class="small text-muted">@Model.TotalProfissionais prof. / @Model.TotalClientes cli.</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="dashboard-stat-card">
+            <span class="text-muted small fw-bold text-uppercase d-block mb-1">Especialidades</span>
+            <span class="fs-3 fw-bold" style="color: var(--accent-color);">@Model.TotalEspecialidades</span>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="dashboard-stat-card">
+            <span class="text-muted small fw-bold text-uppercase d-block mb-1">Serviços</span>
+            <span class="fs-3 fw-bold" style="color: var(--status-info);">@Model.TotalServicos</span>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="dashboard-stat-card">
+            <span class="text-muted small fw-bold text-uppercase d-block mb-1">Agendamentos</span>
+            <span class="fs-3 fw-bold" style="color: var(--status-success);">@Model.TotalAgendamentos</span>
+        </div>
+    </div>
+</div>
+
+<h2 class="h5 fw-bold mb-3" style="color: var(--text-main);">Módulos do Sistema</h2>
+<div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3">
+    <div class="col">
+        <a asp-controller="Pessoa" asp-action="Index" class="service-search-card text-decoration-none">
+            <div class="fw-bold mb-1"><i class="bi bi-people-fill me-2" style="color: var(--accent-color);"></i>Pessoas</div>
+            <div class="small text-muted">Gerenciar clientes e profissionais cadastrados.</div>
+        </a>
+    </div>
+    <div class="col">
+        <a asp-controller="Especialidade" asp-action="Index" class="service-search-card text-decoration-none">
+            <div class="fw-bold mb-1"><i class="bi bi-tags-fill me-2" style="color: var(--accent-color);"></i>Especialidades</div>
+            <div class="small text-muted">Administrar categorias e especialidades técnicas.</div>
+        </a>
+    </div>
+    <div class="col">
+        <a asp-controller="Servico" asp-action="Index" class="service-search-card text-decoration-none">
+            <div class="fw-bold mb-1"><i class="bi bi-tools me-2" style="color: var(--accent-color);"></i>Catálogo de Serviços</div>
+            <div class="small text-muted">Cadastrar, editar e organizar serviços da plataforma.</div>
+        </a>
+    </div>
+    <div class="col">
+        <a asp-controller="Disponibilidade" asp-action="Index" class="service-search-card text-decoration-none">
+            <div class="fw-bold mb-1"><i class="bi bi-calendar-week me-2" style="color: var(--accent-color);"></i>Disponibilidades</div>
+            <div class="small text-muted">Consultar e ajustar agendas semanais e bloqueios.</div>
+        </a>
+    </div>
+    <div class="col">
+        <a asp-controller="Agendamento" asp-action="Index" class="service-search-card text-decoration-none">
+            <div class="fw-bold mb-1"><i class="bi bi-calendar-check me-2" style="color: var(--accent-color);"></i>Agendamentos</div>
+            <div class="small text-muted">Acompanhar ordens de serviço em andamento.</div>
+        </a>
+    </div>
+    <div class="col">
+        <a asp-controller="Pagamento" asp-action="Index" class="service-search-card text-decoration-none">
+            <div class="fw-bold mb-1"><i class="bi bi-credit-card me-2" style="color: var(--accent-color);"></i>Pagamentos & Garantias</div>
+            <div class="small text-muted">Visualizar transações financeiras do sistema.</div>
+        </a>
+    </div>
+</div>

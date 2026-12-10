@@ -919,12 +919,225 @@ input:checked + .slider {
         color: #ffffff;
     }
 
+/* --- 10D. AUTENTICAÇÃO E CONTA (IDENTITY - TELA 005) --- */
+.auth-page-wrapper {
+    min-height: calc(100vh - 220px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem 0;
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 440px;
+}
+
+.auth-card-wide {
+    max-width: 540px;
+}
+
+.auth-brand-title {
+    color: var(--text-main);
+    font-size: 1.85rem;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+}
+
+.auth-accent-link {
+    color: var(--accent-color);
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+    .auth-accent-link:hover {
+        color: var(--accent-hover);
+        text-decoration: underline;
+    }
+
+.auth-profile-toggle {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.4rem;
+    padding: 0.35rem;
+    background-color: var(--bg-primary);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+}
+
+    .auth-profile-toggle .bankai-toggle-btn {
+        padding: 0.6rem 0.75rem;
+        font-size: 0.875rem;
+    }
+
+.auth-status-icon {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+}
+
+.auth-status-icon-accent {
+    background-color: var(--accent-light);
+    color: var(--accent-color);
+    border: 1px solid var(--accent-border-light);
+}
+
+.auth-status-icon-success {
+    background-color: var(--status-success-bg);
+    color: var(--status-success);
+    border: 1px solid var(--status-success-border);
+}
+
+.auth-status-icon-danger {
+    background-color: var(--status-alert-bg);
+    color: var(--status-alert);
+    border: 1px solid #fecaca;
+}
+
+.auth-user-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.35rem 0.75rem !important;
+    border-radius: var(--radius-full);
+    background-color: var(--bg-primary);
+    border: 1px solid var(--border-color);
+    font-size: 0.85rem;
+    white-space: nowrap;
+}
+
+    .auth-user-pill:hover {
+        border-color: var(--accent-color);
+        background-color: var(--accent-light);
+    }
+
+.auth-role-tag {
+    background-color: var(--accent-light);
+    color: var(--accent-color);
+    border: 1px solid var(--accent-border-light);
+    border-radius: var(--radius-full);
+    padding: 0.1rem 0.5rem;
+    font-size: 0.7rem;
+    font-weight: 700;
+}
+
+.btn-auth-primary {
+    background-color: var(--accent-color);
+    color: #ffffff;
+    border: 1px solid var(--accent-color);
+    border-radius: var(--radius-md);
+    padding: 0.4rem 0.9rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    white-space: nowrap;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+    .btn-auth-primary:hover {
+        background-color: var(--accent-hover);
+        border-color: var(--accent-hover);
+        color: #ffffff;
+    }
+
+.btn-auth-outline {
+    background-color: var(--bg-secondary);
+    color: var(--accent-color);
+    border: 1px solid var(--accent-color);
+    border-radius: var(--radius-md);
+    padding: 0.4rem 0.9rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+    .btn-auth-outline:hover {
+        background-color: var(--accent-light);
+        color: var(--accent-hover);
+    }
+
+.btn-auth-neutral {
+    background-color: var(--bg-secondary);
+    color: var(--text-main);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 0.4rem 0.9rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+    .btn-auth-neutral:hover {
+        border-color: var(--border-hover);
+        background-color: var(--bg-primary);
+        color: var(--text-main);
+    }
+
+.dashboard-grid-pro {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    gap: 2rem;
+    align-items: start;
+}
+
+.dashboard-stat-card,
+.dashboard-order-card {
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+    padding: 1.25rem 1.5rem;
+}
+
+    .dashboard-order-card:hover {
+        border-color: var(--border-hover);
+    }
+
+.btn-auth-logout {
+    background-color: transparent;
+    color: var(--text-muted);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 0.38rem 0.75rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    white-space: nowrap;
+    transition: all 0.2s ease;
+}
+
+    .btn-auth-logout:hover {
+        border-color: var(--status-alert);
+        color: var(--status-alert);
+        background-color: var(--status-alert-bg);
+    }
+
 /* --- 11. RESPONSIVIDADE UNIVERSAL --- */
 @media (max-width: 992px) {
     .execution-container,
     .results-container,
     .manage-container,
-    .payment-container {
+    .payment-container,
+    .dashboard-grid-pro {
         grid-template-columns: 1fr;
     }
 

@@ -1,10 +1,13 @@
-﻿using BankaiWeb.Mappers;
+using BankaiWeb.Mappers;
 using BankaiWeb.Models;
+using BankaiWeb.Utils;
 using Core.Service;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace BankaiWeb.Controllers
 {
+    [Authorize(Roles = PerfilUsuario.Administrador)]
     public class EspecialidadeController : Controller
     {
         private readonly IEspecialidadeService especialidadeService;

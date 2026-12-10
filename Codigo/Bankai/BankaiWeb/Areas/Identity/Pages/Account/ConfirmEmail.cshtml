@@ -1,0 +1,19 @@
+@page
+@model ConfirmEmailModel
+
+@{
+    ViewData["Title"] = "Confirmação de E-mail";
+}
+
+<div class="auth-page-wrapper">
+    <div class="bankai-card auth-card text-center">
+        <div class="auth-status-icon @(Model.Confirmado ? "auth-status-icon-success" : "auth-status-icon-danger") mx-auto mb-3">
+            <i class="bi @(Model.Confirmado ? "bi-check-circle-fill" : "bi-x-circle-fill")"></i>
+        </div>
+        <h2 class="fw-bold mb-2">Confirmação de E-mail</h2>
+        <p class="text-muted small mb-4">@Model.StatusMessage</p>
+        <a asp-page="./Login" class="btn btn-bankai w-100 py-2 fw-bold">
+            Ir para o Login
+        </a>
+    </div>
+</div>

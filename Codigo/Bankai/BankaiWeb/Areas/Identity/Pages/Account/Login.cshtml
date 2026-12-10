@@ -1,0 +1,67 @@
+@page
+@model LoginModel
+
+@{
+    ViewData["Title"] = "Entrar";
+}
+
+<div class="auth-page-wrapper">
+    <div class="bankai-card auth-card">
+        <div class="text-center mb-4">
+            <h1 class="auth-brand-title mb-1">BANKAI</h1>
+            <p class="text-muted small mb-0">Seja bem-vindo de volta ao ecossistema</p>
+        </div>
+
+        <form id="account" method="post" asp-route-returnUrl="@Model.ReturnUrl">
+            @if (!ViewData.ModelState.IsValid)
+            {
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger small py-2 mb-3" role="alert"></div>
+            }
+
+            <div class="mb-3">
+                <label asp-for="Input.Email" class="form-label text-muted small fw-bold text-uppercase">E-mail de Acesso</label>
+                <div class="input-group bankai-input-group">
+                    <span class="input-group-text"><i class="bi bi-envelope-fill"></i></span>
+                    <input asp-for="Input.Email" class="form-control py-2" autocomplete="username" aria-required="true" placeholder="seuemail@provedor.com" />
+                </div>
+                <span asp-validation-for="Input.Email" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Input.Password" class="form-label text-muted small fw-bold text-uppercase">Senha</label>
+                <div class="input-group bankai-input-group">
+                    <span class="input-group-text"><i class="bi bi-lock-fill"></i></span>
+                    <input asp-for="Input.Password" class="form-control py-2" autocomplete="current-password" aria-required="true" placeholder="Digite sua senha" />
+                </div>
+                <span asp-validation-for="Input.Password" class="text-danger small"></span>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+                <div class="form-check mb-0">
+                    <input class="form-check-input" asp-for="Input.RememberMe" />
+                    <label class="form-check-label small text-muted" asp-for="Input.RememberMe">
+                        Manter conectado
+                    </label>
+                </div>
+                <a id="forgot-password" asp-page="./ForgotPassword" class="auth-accent-link small fw-semibold">
+                    Esqueceu a senha?
+                </a>
+            </div>
+
+            <button id="login-submit" type="submit" class="btn btn-bankai w-100 py-2 fw-bold">
+                Entrar na Plataforma
+            </button>
+
+            <div class="text-center mt-4 pt-2 small text-muted">
+                Novo por aqui?
+                <a asp-page="./Register" asp-route-returnUrl="@Model.ReturnUrl" class="auth-accent-link fw-semibold ms-1">
+                    Criar uma conta
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

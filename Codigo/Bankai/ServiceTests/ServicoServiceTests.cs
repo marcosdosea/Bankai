@@ -644,6 +644,73 @@ public class ServicoServiceTests
         contexto.SaveChanges();
     }
 
+    [TestMethod]
+    public void VincularProfissionalServico_QuandoDadosValidos_DeveCriarEAtualizarOfertaERetornarNaBuscaComDisponibilidade()
+    {
+        contexto.Servicos.Add(new Servico { Id = 50, IdEspecialidade = 1, Nome = "Instalação de Tomada", Descricao = "Instalação completa" });
+        contexto.Pessoas.Add(CriarPessoaTeste(90, "Carlos Eletricista", ehProfissional: true, verificado: true));
+        contexto.Disponibilidades.Add(new Disponibilidade
+        {
+            Id = 900,
+            IdPessoa = 90,
+            DiaSemana = "SF",
+            StatusDisponibilidade = "D",
+            HorarioInicio = new TimeSpan(8, 0, 0),
+            HorarioFim = new TimeSpan(18, 0, 0),
+            DataIndisponibilizade = null
+        });
+        contexto.SaveChanges();
+
+        var proximaSegunda = ProximoDiaDaSemana(DayOfWeek.Monday);
+
+        // Antes de vincular a oferta, o profissional não aparece
+        var antes = servicoService.BuscarProfissionaisPorServico(50, proximaSegunda, apenasDisponiveisNaData: true).ToList();
+        Assert.AreEqual(0, antes.Count);
+
+        // Vincula oferta e valida atualização de preço
+        servicoService.VincularProfissionalServico(90, 50, 120.00m);
+        servicoService.VincularProfissionalServico(90, 50, 135.50m);
+
+        var precos = servicoService.ObterPrecosServicosDoProfissional(90);
+        Assert.AreEqual(135.50m, precos[50]);
+
+        var servicosEncontrados = servicoService.BuscarServicos("Tomada", null, proximaSegunda, apenasComProfissionais: true).ToList();
+        Assert.AreEqual(1, servicosEncontrados.Count);
+        Assert.AreEqual(1, servicosEncontrados[0].QuantidadeProfissionais);
+        Assert.AreEqual(135.50m, servicosEncontrados[0].MenorPreco);
+
+        var profissionaisDisponiveis = servicoService.BuscarProfissionaisPorServico(50, proximaSegunda, apenasDisponiveisNaData: true).ToList();
+        Assert.AreEqual(1, profissionaisDisponiveis.Count);
+        Assert.AreEqual("Carlos Eletricista", profissionaisDisponiveis[0].NomeProfissional);
+        Assert.IsTrue(profissionaisDisponiveis[0].DisponivelNaData);
+    }
+
+    [TestMethod]
+    public void VincularProfissionalServico_QuandoPrecoInvalidoOuNaoProfissional_DeveLancarExcecao()
+    {
+        contexto.Servicos.Add(new Servico { Id = 51, IdEspecialidade = 1, Nome = "Troca de Disjuntor", Descricao = "Troca segura" });
+        contexto.Pessoas.Add(CriarPessoaTeste(91, "Profissional Valido", ehProfissional: true, verificado: false));
+        contexto.Pessoas.Add(CriarPessoaTeste(92, "Cliente Comum", ehProfissional: false, verificado: false));
+        contexto.SaveChanges();
+
+        Assert.Throws<ArgumentException>(() => servicoService.VincularProfissionalServico(91, 51, 0m));
+        Assert.Throws<InvalidOperationException>(() => servicoService.VincularProfissionalServico(92, 51, 100m));
+    }
+
+    [TestMethod]
+    public void DesvincularProfissionalServico_QuandoVinculoExiste_DeveRemoverOferta()
+    {
+        contexto.Servicos.Add(new Servico { Id = 52, IdEspecialidade = 1, Nome = "Reparo de Registro", Descricao = "Reparo rápido" });
+        contexto.Pessoas.Add(CriarPessoaTeste(93, "Maria Encanadora", ehProfissional: true, verificado: true));
+        contexto.SaveChanges();
+
+        servicoService.VincularProfissionalServico(93, 52, 90m);
+        Assert.IsTrue(servicoService.ObterPrecosServicosDoProfissional(93).ContainsKey(52));
+
+        servicoService.DesvincularProfissionalServico(93, 52);
+        Assert.IsFalse(servicoService.ObterPrecosServicosDoProfissional(93).ContainsKey(52));
+    }
+
     private static Pessoa CriarPessoaTeste(int id, string nome, bool ehProfissional, bool verificado)
     {
         return new Pessoa

@@ -6,6 +6,8 @@
     var termoAtual = ViewBag.Termo as string;
     var especialidadeAtual = ViewBag.IdEspecialidade as int?;
     var possuiFiltro = !string.IsNullOrWhiteSpace(termoAtual) || (especialidadeAtual.HasValue && especialidadeAtual.Value > 0);
+    var ehProfissionalLogado = (bool?)ViewBag.EhProfissionalLogado ?? false;
+    var servicosVinculados = ViewBag.ServicosVinculados as IDictionary<int, decimal> ?? new Dictionary<int, decimal>();
 }
 
 <div class="row justify-content-center py-4">
@@ -37,6 +39,23 @@
                     <i class="bi bi-check-circle-fill me-2"></i>
                     <span>@mensagemSucesso</span>
                     <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
+                </div>
+            }
+
+            @if (TempData["MensagemErro"] is string mensagemErro && !string.IsNullOrWhiteSpace(mensagemErro))
+            {
+                <div class="alert alert-danger alert-dismissible fade show small d-flex align-items-center mb-4" role="alert">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                    <span>@mensagemErro</span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
+                </div>
+            }
+
+            @if (ehProfissionalLogado)
+            {
+                <div class="alert alert-warning border-0 small d-flex align-items-center gap-2 mb-4" role="alert">
+                    <i class="bi bi-info-circle-fill"></i>
+                    <span>Para aparecer na busca dos clientes, informe o valor e clique em <strong>Ofertar</strong> nos serviços que você executa.</span>
                 </div>
             }
 
@@ -122,37 +141,79 @@
                 <div class="d-flex flex-column gap-3">
                     @foreach (var item in lista)
                     {
-                        <div class="p-3 bg-light rounded-3 border d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 service-manage-card">
-                            
-                            <!-- Metadados do Serviço -->
-                            <div class="service-meta flex-grow-1 overflow-hidden">
-                                <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
-                                    <h4 class="fw-bold fs-6 mb-0 text-dark">@item.Nome</h4>
-                                    @if (!string.IsNullOrWhiteSpace(item.NomeEspecialidade))
+                        var jaOferta = ehProfissionalLogado && servicosVinculados.TryGetValue(item.Id, out var precoAtual);
+                        decimal? precoOfertado = jaOferta ? servicosVinculados[item.Id] : null;
+
+                        <div class="p-3 bg-light rounded-3 border d-flex flex-column gap-3 service-manage-card">
+                            <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+                                <!-- Metadados do Serviço -->
+                                <div class="service-meta flex-grow-1 overflow-hidden">
+                                    <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                                        <h4 class="fw-bold fs-6 mb-0 text-dark">@item.Nome</h4>
+                                        @if (!string.IsNullOrWhiteSpace(item.NomeEspecialidade))
+                                        {
+                                            <span class="service-badge-pill" style="padding: 0.15rem 0.6rem; font-size: 0.72rem;">
+                                                @item.NomeEspecialidade
+                                            </span>
+                                        }
+                                        @if (jaOferta && precoOfertado.HasValue)
+                                        {
+                                            <span class="pro-chip pro-chip-available">
+                                                <i class="bi bi-check-circle-fill"></i> Oferecido por você • @precoOfertado.Value.ToString("C")
+                                            </span>
+                                        }
+                                    </div>
+                                    <p class="text-muted small mb-0 text-truncate" title="@item.Descricao">
+                                        @item.Descricao
+                                    </p>
+                                </div>
+
+                                <!-- Botões de Ação -->
+                                <div class="d-flex flex-wrap align-items-center justify-content-start justify-content-md-end gap-2 flex-shrink-0">
+                                    <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-info rounded-2 text-dark px-3" title="Ver detalhes completos">
+                                        <i class="bi bi-eye-fill me-1"></i> Detalhes
+                                    </a>
+                                    <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-warning text-dark px-3 fw-semibold" title="Editar serviço">
+                                        <i class="bi bi-pencil-fill me-1"></i> Editar
+                                    </a>
+                                    <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-outline-danger px-2 rounded-2" title="Excluir serviço">
+                                        <i class="bi bi-trash-fill"></i>
+                                    </a>
+                                </div>
+                            </div>
+
+                            @if (ehProfissionalLogado)
+                            {
+                                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pt-2 border-top">
+                                    <form asp-action="OfertarServico" method="post" class="d-flex flex-wrap align-items-center gap-2">
+                                        <input type="hidden" name="idServico" value="@item.Id" />
+                                        <div class="input-group input-group-sm bankai-input-group" style="max-width: 190px;">
+                                            <span class="input-group-text">R$</span>
+                                            <input type="text"
+                                                   name="preco"
+                                                   inputmode="decimal"
+                                                   class="form-control bg-white"
+                                                   value="@(precoOfertado.HasValue ? precoOfertado.Value.ToString("0.00", new System.Globalization.CultureInfo("pt-BR")) : string.Empty)"
+                                                   placeholder="Ex: 120,00"
+                                                   required />
+                                        </div>
+                                        <button type="submit" class="btn btn-sm btn-bankai py-1 px-3">
+                                            <i class="bi @(jaOferta ? "bi-arrow-repeat" : "bi-check2-circle") me-1"></i>
+                                            @(jaOferta ? "Atualizar Preço" : "Ofertar Serviço")
+                                        </button>
+                                    </form>
+
+                                    @if (jaOferta)
                                     {
-                                        <span class="service-badge-pill" style="padding: 0.15rem 0.6rem; font-size: 0.72rem;">
-                                            @item.NomeEspecialidade
-                                        </span>
+                                        <form asp-action="RemoverOfertaServico" method="post" class="d-inline">
+                                            <input type="hidden" name="idServico" value="@item.Id" />
+                                            <button type="submit" class="btn btn-sm btn-outline-secondary rounded-2">
+                                                <i class="bi bi-x-circle me-1"></i> Deixar de Ofertar
+                                            </button>
+                                        </form>
                                     }
                                 </div>
-                                <p class="text-muted small mb-0 text-truncate" title="@item.Descricao">
-                                    @item.Descricao
-                                </p>
-                            </div>
-
-                            <!-- Botões de Ação -->
-                            <div class="d-flex flex-wrap align-items-center justify-content-start justify-content-md-end gap-2 flex-shrink-0">
-                                <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-info rounded-2 text-dark px-3" title="Ver detalhes completos">
-                                    <i class="bi bi-eye-fill me-1"></i> Detalhes
-                                </a>
-                                <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-warning text-dark px-3 fw-semibold" title="Editar serviço">
-                                    <i class="bi bi-pencil-fill me-1"></i> Editar
-                                </a>
-                                <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-outline-danger px-2 rounded-2" title="Excluir serviço">
-                                    <i class="bi bi-trash-fill"></i>
-                                </a>
-                            </div>
-
+                            }
                         </div>
                     }
                 </div>

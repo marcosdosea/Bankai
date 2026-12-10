@@ -1,0 +1,77 @@
+@using Microsoft.AspNetCore.Identity
+@using BankaiWeb.Areas.Identity.Data
+@using BankaiWeb.Utils
+
+@inject SignInManager<UsuarioIdentity> SignInManager
+@inject UserManager<UsuarioIdentity> UserManager
+
+<ul class="navbar-nav auth-nav-actions align-items-lg-center gap-2 ms-lg-3 mt-2 mt-lg-0">
+@if (SignInManager.IsSignedIn(User))
+{
+    var usuarioAtual = await UserManager.GetUserAsync(User);
+    var nomeExibicao = !string.IsNullOrWhiteSpace(usuarioAtual?.NomeCompleto)
+        ? usuarioAtual.NomeCompleto.Split(' ', StringSplitOptions.RemoveEmptyEntries)[0]
+        : (UserManager.GetUserName(User) ?? "Conta");
+
+    var papelPrincipal = User.IsInRole(PerfilUsuario.Administrador)
+        ? PerfilUsuario.Administrador
+        : User.IsInRole(PerfilUsuario.Profissional)
+            ? PerfilUsuario.Profissional
+            : User.IsInRole(PerfilUsuario.Cliente)
+                ? PerfilUsuario.Cliente
+                : null;
+
+    <li class="nav-item">
+        <a id="manage"
+           class="nav-link auth-user-pill"
+           asp-area="Identity"
+           asp-page="/Account/Manage/Index"
+           title="Gerenciar minha conta">
+            <i class="bi bi-person-circle"></i>
+            <span>@nomeExibicao</span>
+            @if (!string.IsNullOrEmpty(papelPrincipal))
+            {
+                <span class="auth-role-tag">@papelPrincipal</span>
+            }
+        </a>
+    </li>
+    <li class="nav-item">
+        <form id="logoutForm"
+              class="d-inline"
+              asp-area="Identity"
+              asp-page="/Account/Logout"
+              asp-route-returnUrl="@Url.Action("Buscar", "Servico", new { area = "" })"
+              method="post">
+            <button id="logout" type="submit" class="btn btn-auth-logout">
+                <i class="bi bi-box-arrow-right"></i> Sair
+            </button>
+        </form>
+    </li>
+}
+else
+{
+    <li class="nav-item">
+        <a class="btn btn-auth-outline"
+           id="registerProfissional"
+           asp-area="Identity"
+           asp-page="/Account/Register"
+           asp-route-perfil="@PerfilUsuario.Profissional">
+            Seja Profissional
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="btn btn-auth-neutral"
+           id="registerCliente"
+           asp-area="Identity"
+           asp-page="/Account/Register"
+           asp-route-perfil="@PerfilUsuario.Cliente">
+            Seja Cliente
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="btn btn-auth-primary" id="login" asp-area="Identity" asp-page="/Account/Login">
+            <i class="bi bi-person"></i> Entre
+        </a>
+    </li>
+}
+</ul>

@@ -4,6 +4,11 @@
     ViewData["Title"] = "Novo agendamento";
     var idPessoa = Context.Request.Query["idPessoa"].ToString();
     var rotaPessoa = string.IsNullOrEmpty(idPessoa) ? null : idPessoa;
+    var clienteBloqueado = (bool?)ViewBag.ClienteBloqueado ?? false;
+    var profissionalPreSelecionado = (bool?)ViewBag.ProfissionalPreSelecionado ?? false;
+    var nomeServico = ViewBag.NomeServico as string;
+    var clientesSelect = ViewBag.Clientes as SelectList;
+    var profissionaisSelect = ViewBag.Profissionais as SelectList;
 }
 
 <div class="row justify-content-center">
@@ -22,24 +27,76 @@
                 </a>
             </div>
 
+            @if (!string.IsNullOrWhiteSpace(nomeServico))
+            {
+                <div class="mb-4 p-3 bg-light rounded-3 border d-flex flex-wrap align-items-center justify-content-between gap-2">
+                    <div class="small text-muted">
+                        <i class="bi bi-tools me-1" style="color: var(--accent-color);"></i>
+                        Serviço selecionado: <strong class="text-dark">@nomeServico</strong>
+                    </div>
+                    <span class="service-badge-pill" style="padding: 0.2rem 0.7rem; font-size: 0.75rem;">
+                        Vinculado automaticamente
+                    </span>
+                </div>
+            }
+
             <form asp-action="Create" method="post" enctype="multipart/form-data">
-                <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+                @if (!ViewData.ModelState.IsValid)
+                {
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger small py-2 mb-3"></div>
+                }
+
+                <input type="hidden" asp-for="IdServico" />
 
                 <div class="row g-3 border-top pt-4">
                     <div class="col-12 col-md-6">
-                        <label asp-for="IdCliente" class="form-label text-muted small fw-bold"></label>
-                        <input asp-for="IdCliente" class="form-control" />
+                        <label asp-for="IdCliente" class="form-label text-muted small fw-bold text-uppercase">Cliente</label>
+                        @if (clienteBloqueado)
+                        {
+                            <input type="hidden" asp-for="IdCliente" />
+                            <div class="input-group bankai-input-group">
+                                <span class="input-group-text"><i class="bi bi-person-check-fill"></i></span>
+                                <input type="text" class="form-control" value="@(Model?.NomeCliente ?? User.Identity?.Name)" disabled />
+                            </div>
+                        }
+                        else if (clientesSelect != null)
+                        {
+                            <select asp-for="IdCliente" asp-items="clientesSelect" class="form-select">
+                                <option value="">Selecione o cliente...</option>
+                            </select>
+                        }
+                        else
+                        {
+                            <input asp-for="IdCliente" class="form-control" />
+                        }
                         <span asp-validation-for="IdCliente" class="text-danger small"></span>
                     </div>
 
                     <div class="col-12 col-md-6">
-                        <label asp-for="IdProfissional" class="form-label text-muted small fw-bold"></label>
-                        <input asp-for="IdProfissional" class="form-control" />
+                        <label asp-for="IdProfissional" class="form-label text-muted small fw-bold text-uppercase">Profissional</label>
+                        @if (profissionalPreSelecionado)
+                        {
+                            <input type="hidden" asp-for="IdProfissional" />
+                            <div class="input-group bankai-input-group">
+                                <span class="input-group-text"><i class="bi bi-person-gear"></i></span>
+                                <input type="text" class="form-control" value="@Model?.NomeProfissional" disabled />
+                            </div>
+                        }
+                        else if (profissionaisSelect != null)
+                        {
+                            <select asp-for="IdProfissional" asp-items="profissionaisSelect" class="form-select">
+                                <option value="">Selecione o profissional...</option>
+                            </select>
+                        }
+                        else
+                        {
+                            <input asp-for="IdProfissional" class="form-control" />
+                        }
                         <span asp-validation-for="IdProfissional" class="text-danger small"></span>
                     </div>
 
                     <div class="col-12 col-md-6">
-                        <label asp-for="DiaSemana" class="form-label text-muted small fw-bold"></label>
+                        <label asp-for="DiaSemana" class="form-label text-muted small fw-bold text-uppercase"></label>
                         <select asp-for="DiaSemana" class="form-select">
                             <option value="">Selecione...</option>
                             <option value="D">Domingo</option>
@@ -54,7 +111,7 @@
                     </div>
 
                     <div class="col-12 col-md-6">
-                        <label asp-for="TipoCobranca" class="form-label text-muted small fw-bold"></label>
+                        <label asp-for="TipoCobranca" class="form-label text-muted small fw-bold text-uppercase"></label>
                         <select asp-for="TipoCobranca" class="form-select">
                             <option value="F">Fixo</option>
                             <option value="O">Orçamento</option>
@@ -63,19 +120,25 @@
                     </div>
 
                     <div class="col-12 col-md-6">
-                        <label asp-for="HorarioInicio" class="form-label text-muted small fw-bold"></label>
+                        <label asp-for="HorarioInicio" class="form-label text-muted small fw-bold text-uppercase"></label>
                         <input asp-for="HorarioInicio" class="form-control" />
                         <span asp-validation-for="HorarioInicio" class="text-danger small"></span>
                     </div>
 
                     <div class="col-12 col-md-6">
-                        <label asp-for="HorarioFim" class="form-label text-muted small fw-bold"></label>
+                        <label asp-for="HorarioFim" class="form-label text-muted small fw-bold text-uppercase"></label>
                         <input asp-for="HorarioFim" class="form-control" />
                         <span asp-validation-for="HorarioFim" class="text-danger small"></span>
                     </div>
 
                     <div class="col-12">
-                        <label asp-for="FotoUpload" class="form-label text-muted small fw-bold"></label>
+                        <label asp-for="Comentario" class="form-label text-muted small fw-bold text-uppercase">Observações (Opcional)</label>
+                        <textarea asp-for="Comentario" rows="2" class="form-control" placeholder="Descreva brevemente o problema ou detalhes para o profissional..."></textarea>
+                        <span asp-validation-for="Comentario" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-12">
+                        <label asp-for="FotoUpload" class="form-label text-muted small fw-bold text-uppercase"></label>
                         <input asp-for="FotoUpload" type="file" class="form-control" accept="image/*" />
                     </div>
                 </div>

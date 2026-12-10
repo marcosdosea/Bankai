@@ -1,0 +1,168 @@
+@page
+@model RegisterModel
+
+@{
+    ViewData["Title"] = "Criar Conta";
+    var ehProfissional = string.Equals(Model.Input.Perfil, PerfilUsuario.Profissional, StringComparison.Ordinal);
+}
+
+<div class="mb-2">
+    <a asp-area="" asp-controller="Servico" asp-action="Buscar" class="btn-back text-decoration-none d-inline-flex">
+        <i class="bi bi-arrow-left"></i> Voltar Home
+    </a>
+</div>
+
+<div class="auth-page-wrapper">
+    <div class="bankai-card auth-card auth-card-wide">
+        <div class="text-center mb-4">
+            <h1 class="h3 fw-bold mb-1" style="color: var(--text-main);">Criar Conta</h1>
+            <p class="text-muted small mb-0">Escolha seu perfil e preencha seus dados para começar no Bankai</p>
+        </div>
+
+        <form id="registerForm" asp-route-returnUrl="@Model.ReturnUrl" method="post" enctype="multipart/form-data">
+            @if (!ViewData.ModelState.IsValid)
+            {
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger small py-2 mb-3" role="alert"></div>
+            }
+
+            <div class="mb-4">
+                <input asp-for="Input.Perfil" type="hidden" id="inputPerfil" />
+                <div class="auth-profile-toggle" role="group" aria-label="Tipo de conta">
+                    <button type="button"
+                            id="btnPerfilCliente"
+                            class="btn bankai-toggle-btn @(!ehProfissional ? "active" : string.Empty)"
+                            onclick="selecionarPerfilAuth('@PerfilUsuario.Cliente')">
+                        Quero Contratar
+                    </button>
+                    <button type="button"
+                            id="btnPerfilProfissional"
+                            class="btn bankai-toggle-btn @(ehProfissional ? "active" : string.Empty)"
+                            onclick="selecionarPerfilAuth('@PerfilUsuario.Profissional')">
+                        Quero Trabalhar
+                    </button>
+                </div>
+                <span asp-validation-for="Input.Perfil" class="text-danger small"></span>
+            </div>
+
+            <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                    <label asp-for="Input.NomeCompleto" class="form-label text-muted small fw-bold text-uppercase">Nome Completo</label>
+                    <div class="input-group bankai-input-group">
+                        <span class="input-group-text"><i class="bi bi-person-vcard-fill"></i></span>
+                        <input asp-for="Input.NomeCompleto" class="form-control py-2" autocomplete="name" aria-required="true" placeholder="Ex: João Silva" />
+                    </div>
+                    <span asp-validation-for="Input.NomeCompleto" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="Input.CpfCnpj" id="labelCpfCnpj" class="form-label text-muted small fw-bold text-uppercase">
+                        @(ehProfissional ? "CPF/CNPJ" : "CPF")
+                    </label>
+                    <div class="input-group bankai-input-group">
+                        <span class="input-group-text"><i class="bi bi-fingerprint"></i></span>
+                        <input asp-for="Input.CpfCnpj"
+                               id="inputCpfCnpj"
+                               class="form-control py-2"
+                               aria-required="true"
+                               placeholder="@(ehProfissional ? "00.000.000/0001-00" : "000.000.000-00")" />
+                    </div>
+                    <span asp-validation-for="Input.CpfCnpj" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <div class="row g-3 mb-3">
+                <div class="@(ehProfissional ? "col-md-6" : "col-12")" id="colEmail">
+                    <label asp-for="Input.Email" class="form-label text-muted small fw-bold text-uppercase">E-mail</label>
+                    <div class="input-group bankai-input-group">
+                        <span class="input-group-text"><i class="bi bi-envelope-fill"></i></span>
+                        <input asp-for="Input.Email" class="form-control py-2" autocomplete="username" aria-required="true" placeholder="nome@provedor.com" />
+                    </div>
+                    <span asp-validation-for="Input.Email" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-6 campo-profissional @(ehProfissional ? string.Empty : "d-none")">
+                    <label asp-for="Input.IdEspecialidade" class="form-label text-muted small fw-bold text-uppercase">Especialidade</label>
+                    <div class="input-group bankai-input-group">
+                        <span class="input-group-text"><i class="bi bi-wrench-adjustable"></i></span>
+                        <select asp-for="Input.IdEspecialidade" asp-items="Model.Especialidades" class="form-select py-2">
+                            <option value="">Selecione...</option>
+                        </select>
+                    </div>
+                    <span asp-validation-for="Input.IdEspecialidade" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                    <label asp-for="Input.Password" class="form-label text-muted small fw-bold text-uppercase">Senha</label>
+                    <div class="input-group bankai-input-group">
+                        <span class="input-group-text"><i class="bi bi-lock-fill"></i></span>
+                        <input asp-for="Input.Password" class="form-control py-2" autocomplete="new-password" aria-required="true" placeholder="No mínimo 8 caracteres" />
+                    </div>
+                    <span asp-validation-for="Input.Password" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="Input.ConfirmPassword" class="form-label text-muted small fw-bold text-uppercase">Confirmar Senha</label>
+                    <div class="input-group bankai-input-group">
+                        <span class="input-group-text"><i class="bi bi-shield-lock-fill"></i></span>
+                        <input asp-for="Input.ConfirmPassword" class="form-control py-2" autocomplete="new-password" aria-required="true" placeholder="Repita a senha" />
+                    </div>
+                    <span asp-validation-for="Input.ConfirmPassword" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <div class="mb-4 campo-profissional @(ehProfissional ? string.Empty : "d-none")">
+                <label asp-for="Input.ArquivoRegistroTecnico" class="form-label text-muted small fw-bold text-uppercase">Registro Técnico (Anexo opcional - PDF, JPG, PNG)</label>
+                <div class="input-group bankai-input-group">
+                    <span class="input-group-text"><i class="bi bi-award-fill"></i></span>
+                    <input asp-for="Input.ArquivoRegistroTecnico" type="file" class="form-control py-2" accept=".pdf,.jpg,.jpeg,.png" />
+                </div>
+                <span asp-validation-for="Input.ArquivoRegistroTecnico" class="text-danger small"></span>
+            </div>
+
+            <button id="registerSubmit" type="submit" class="btn btn-bankai w-100 py-2 fw-bold">
+                Finalizar Cadastro
+            </button>
+
+            <div class="text-center mt-4 pt-2 small">
+                <a asp-page="./Login" asp-route-returnUrl="@Model.ReturnUrl" class="auth-accent-link fw-semibold">
+                    Fazer Login
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        function selecionarPerfilAuth(perfil) {
+            document.getElementById('inputPerfil').value = perfil;
+            const btnCliente = document.getElementById('btnPerfilCliente');
+            const btnProfissional = document.getElementById('btnPerfilProfissional');
+            const camposProf = document.querySelectorAll('.campo-profissional');
+            const colEmail = document.getElementById('colEmail');
+            const labelCpf = document.getElementById('labelCpfCnpj');
+            const inputCpf = document.getElementById('inputCpfCnpj');
+
+            if (perfil === '@PerfilUsuario.Profissional') {
+                btnProfissional.classList.add('active');
+                btnCliente.classList.remove('active');
+                camposProf.forEach(el => el.classList.remove('d-none'));
+                colEmail.classList.remove('col-12');
+                colEmail.classList.add('col-md-6');
+                labelCpf.textContent = 'CPF/CNPJ';
+                inputCpf.placeholder = '00.000.000/0001-00';
+            } else {
+                btnCliente.classList.add('active');
+                btnProfissional.classList.remove('active');
+                camposProf.forEach(el => el.classList.add('d-none'));
+                colEmail.classList.remove('col-md-6');
+                colEmail.classList.add('col-12');
+                labelCpf.textContent = 'CPF';
+                inputCpf.placeholder = '000.000.000-00';
+            }
+        }
+    </script>
+}

@@ -1,10 +1,12 @@
 using BankaiWeb.Mappers;
 using BankaiWeb.Models;
 using Core.Service;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace BankaiWeb.Controllers
 {
+    [Authorize]
     public class AvaliarController : Controller
     {
         private readonly IAvaliarService avaliarService;

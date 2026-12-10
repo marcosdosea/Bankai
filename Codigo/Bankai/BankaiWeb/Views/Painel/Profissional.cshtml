@@ -1,0 +1,257 @@
+@model BankaiWeb.Models.PainelProfissionalViewModel
+
+@{
+    ViewData["Title"] = "Meu Painel — Profissional";
+    var primeiroNome = Model.NomeUsuario.Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() ?? Model.NomeUsuario;
+}
+
+<div class="dashboard-grid-pro">
+    <!-- Coluna Esquerda (Tela 007) -->
+    <div>
+        <div class="mb-4">
+            <h1 class="h2 fw-bold mb-1" style="color: var(--text-main);">Olá, @primeiroNome</h1>
+            <p class="text-muted small mb-0">
+                Gerencie seus atendimentos, serviços oferecidos, disponibilidade semanal e também suas contratações.
+            </p>
+        </div>
+
+        <!-- Seus Serviços Vinculados (como Profissional) -->
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="h5 fw-bold mb-0" style="color: var(--text-main);">
+                <i class="bi bi-briefcase-fill me-1" style="color: var(--accent-color);"></i> Seus Serviços Vinculados
+            </h2>
+            @if (Model.IdPessoa.HasValue)
+            {
+                <a asp-controller="Agendamento" asp-action="Index" asp-route-idPessoa="@Model.IdPessoa" class="btn-view-profile">
+                    Ver agenda completa
+                </a>
+            }
+        </div>
+
+        @if (!Model.ServicosComoProfissional.Any())
+        {
+            <div class="bankai-card text-center py-4 mb-4">
+                <i class="bi bi-inbox display-6 d-block mb-2 text-muted"></i>
+                <p class="fw-bold mb-1">Nenhum chamado recebido ainda</p>
+                <p class="small text-muted mb-3">
+                    Configure sua disponibilidade semanal e seus serviços para aparecer nas buscas dos clientes.
+                </p>
+                <div class="d-flex justify-content-center flex-wrap gap-2">
+                    <a asp-controller="Disponibilidade" asp-action="Index" asp-route-idPessoa="@Model.IdPessoa"
+                       class="btn btn-bankai text-decoration-none px-3 py-2">
+                        Configurar Agenda
+                    </a>
+                    <a asp-controller="Servico" asp-action="Index" class="btn btn-auth-outline text-decoration-none px-3 py-2">
+                        Ver Catálogo de Serviços
+                    </a>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="d-flex flex-column gap-3 mb-4">
+                @foreach (var item in Model.ServicosComoProfissional)
+                {
+                    var badgeClasse = item.StatusAgendamento switch
+                    {
+                        "Execucao" => "bg-primary-subtle text-primary-emphasis border-primary-subtle",
+                        "Concluido" => "bg-success-subtle text-success-emphasis border-success-subtle",
+                        "Cancelado" => "bg-secondary-subtle text-secondary-emphasis border-secondary-subtle",
+                        _ => "bg-warning-subtle text-warning-emphasis border-warning-subtle"
+                    };
+
+                    <article class="dashboard-order-card">
+                        <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+                            <div>
+                                <h3 class="h6 fw-bold mb-1" style="color: var(--text-main);">
+                                    Atendimento #@item.Id — Cliente: @item.NomeCliente
+                                </h3>
+                                <div class="small text-muted">
+                                    Data: @item.Data.ToString("dd/MM/yyyy") •
+                                    Horário: @item.HorarioInicio.ToString("HH:mm") às @item.HorarioFim.ToString("HH:mm") •
+                                    Cobrança: @(item.TipoCobranca == "O" ? "Orçamento" : "Valor Fixo")
+                                </div>
+                            </div>
+                            <span class="badge @badgeClasse border px-3 py-2 rounded-pill fw-bold">
+                                @item.StatusAgendamento.ToUpperInvariant()
+                            </span>
+                        </div>
+
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 border-top pt-3">
+                            <span class="small text-muted">
+                                <i class="bi bi-person me-1" style="color: var(--accent-color);"></i>
+                                Solicitante: <strong style="color: var(--text-main);">@item.NomeCliente</strong>
+                            </span>
+
+                            <div class="d-flex flex-wrap gap-2">
+                                <a asp-controller="Agendamento" asp-action="Details" asp-route-id="@item.Id"
+                                   class="btn btn-sm btn-outline-secondary rounded-2">
+                                    <i class="bi bi-eye me-1"></i> Detalhes
+                                </a>
+
+                                @if (item.StatusAgendamento == "Novo")
+                                {
+                                    <form asp-controller="Agendamento" asp-action="Iniciar"
+                                          asp-route-id="@item.Id" asp-route-idPessoa="@Model.IdPessoa"
+                                          method="post" class="d-inline">
+                                        <button type="submit" class="btn btn-sm btn-primary rounded-2 fw-semibold">
+                                            <i class="bi bi-play-fill me-1"></i> Iniciar Serviço
+                                        </button>
+                                    </form>
+                                }
+                                else if (item.StatusAgendamento == "Execucao")
+                                {
+                                    <form asp-controller="Agendamento" asp-action="Concluir"
+                                          asp-route-id="@item.Id" asp-route-idPessoa="@Model.IdPessoa"
+                                          method="post" class="d-inline">
+                                        <button type="submit" class="btn btn-sm btn-success rounded-2 fw-semibold">
+                                            <i class="bi bi-check-lg me-1"></i> Concluir
+                                        </button>
+                                    </form>
+                                }
+
+                                @if (item.TipoCobranca == "O")
+                                {
+                                    <a asp-controller="Orcamento" asp-action="Create" asp-route-idAgendamento="@item.Id"
+                                       class="btn btn-sm btn-outline-warning text-dark rounded-2">
+                                        <i class="bi bi-receipt me-1"></i> Orçar
+                                    </a>
+                                }
+                            </div>
+                        </div>
+                    </article>
+                }
+            </div>
+        }
+
+        <!-- Seção de Contratações Feitas pelo Próprio Profissional (Atuando como Cliente) -->
+        <div class="d-flex justify-content-between align-items-center mb-3 mt-4">
+            <h2 class="h5 fw-bold mb-0" style="color: var(--text-main);">
+                <i class="bi bi-bag-check me-1" style="color: var(--accent-color);"></i> Serviços que Você Contratou
+            </h2>
+            <a asp-controller="Servico" asp-action="Buscar" class="btn btn-sm btn-auth-outline text-decoration-none">
+                <i class="bi bi-search me-1"></i> Contratar Serviço
+            </a>
+        </div>
+
+        @if (!Model.ServicosComoCliente.Any())
+        {
+            <div class="dashboard-stat-card small text-muted">
+                Você também pode contratar outros profissionais na plataforma usando
+                <a asp-controller="Servico" asp-action="Buscar" class="auth-accent-link fw-semibold">Buscar Serviços</a>.
+            </div>
+        }
+        else
+        {
+            <div class="d-flex flex-column gap-2">
+                @foreach (var contratacao in Model.ServicosComoCliente)
+                {
+                    <article class="dashboard-order-card">
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                            <div>
+                                <div class="fw-bold small" style="color: var(--text-main);">
+                                    Atendimento #@contratacao.Id — Profissional: @contratacao.NomeProfissional
+                                </div>
+                                <div class="small text-muted">
+                                    @contratacao.Data.ToString("dd/MM/yyyy") • @contratacao.HorarioInicio.ToString("HH:mm") às @contratacao.HorarioFim.ToString("HH:mm") •
+                                    Status: <strong>@contratacao.StatusAgendamento</strong>
+                                </div>
+                            </div>
+                            <div class="d-flex flex-wrap gap-2">
+                                <a asp-controller="Agendamento" asp-action="Details" asp-route-id="@contratacao.Id"
+                                   class="btn btn-sm btn-outline-secondary rounded-2">Detalhes</a>
+                                @if (contratacao.StatusAgendamento == "Execucao")
+                                {
+                                    <form asp-controller="Agendamento" asp-action="Concluir"
+                                          asp-route-id="@contratacao.Id" asp-route-idPessoa="@Model.IdPessoa"
+                                          method="post" class="d-inline">
+                                        <button type="submit" class="btn btn-sm btn-success rounded-2">Concluir</button>
+                                    </form>
+                                }
+                                @if (contratacao.StatusAgendamento == "Concluido")
+                                {
+                                    <a asp-controller="Pagamento" asp-action="RealizarPagamento"
+                                       asp-route-idAgendamento="@contratacao.Id"
+                                       asp-route-profissional="@contratacao.NomeProfissional"
+                                       class="btn btn-sm btn-bankai py-1 px-2 text-decoration-none">Pagar</a>
+                                    @if (Model.AgendamentosPendentesAvaliacao.Contains(contratacao.Id))
+                                    {
+                                        <a asp-controller="Avaliar" asp-action="Create" asp-route-idAgendamento="@contratacao.Id"
+                                           class="btn btn-sm btn-outline-warning text-dark rounded-2">Avaliar</a>
+                                    }
+                                    else
+                                    {
+                                        <span class="pro-chip pro-chip-available">
+                                            <i class="bi bi-check-circle-fill"></i> Avaliado
+                                        </span>
+                                    }
+                                    <a asp-controller="Garantia" asp-action="Create" asp-route-idAgendamento="@contratacao.Id"
+                                       class="btn btn-sm btn-outline-info text-dark rounded-2">Garantia</a>
+                                }
+                            </div>
+                        </div>
+                    </article>
+                }
+            </div>
+        }
+    </div>
+
+    <!-- Coluna Direita (Tela 007) -->
+    <aside class="d-flex flex-column gap-3">
+        <div class="d-grid gap-2">
+            <a asp-controller="Servico" asp-action="Create" class="btn btn-bankai text-decoration-none py-2 fw-bold">
+                <i class="bi bi-plus-lg me-1"></i> Cadastrar Serviço
+            </a>
+            <a asp-controller="Disponibilidade" asp-action="Index" asp-route-idPessoa="@Model.IdPessoa"
+               class="btn btn-outline-secondary py-2 fw-semibold rounded-3 bg-white">
+                <i class="bi bi-calendar3 me-1"></i> Acessar Agenda
+            </a>
+            @if (Model.IdPessoa.HasValue)
+            {
+                <a asp-controller="Pessoa" asp-action="Details" asp-route-id="@Model.IdPessoa"
+                   class="btn btn-auth-outline text-decoration-none py-2">
+                    <i class="bi bi-person-badge me-1"></i> Meus Dados Cadastrais
+                </a>
+            }
+        </div>
+
+        <!-- Card Saldo -->
+        <div class="dashboard-stat-card">
+            <span class="text-muted small fw-bold text-uppercase d-block mb-1">Saldo Conta</span>
+            <div class="fs-2 fw-bold" style="color: var(--text-main);">@Model.Saldo.ToString("C")</div>
+        </div>
+
+        <!-- Card Avaliações -->
+        <div class="dashboard-stat-card">
+            <h3 class="h6 fw-bold mb-3" style="color: var(--text-main);">
+                <i class="bi bi-star-fill me-1" style="color: var(--accent-color);"></i> Suas Avaliações
+            </h3>
+
+            <div class="d-flex align-items-center gap-3 pb-3 border-bottom mb-3">
+                <span class="fs-2 fw-bold" style="color: var(--accent-color);">
+                    @(Model.TotalAvaliacoes > 0 ? Model.NotaMedia.ToString("0.0") : "—")
+                </span>
+                <div class="small text-muted">
+                    <div class="fw-semibold" style="color: var(--text-main);">
+                        @(Model.TotalAvaliacoes > 0 ? $"{Model.TotalAvaliacoes} avaliação(ões)" : "Sem avaliações ainda")
+                    </div>
+                    <span>Reputação na plataforma</span>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center small">
+                <span class="text-muted">Certificado Técnico</span>
+                @if (Model.CertificadoValidado)
+                {
+                    <span class="fw-bold" style="color: var(--status-success);">
+                        Validado <i class="bi bi-check-circle-fill"></i>
+                    </span>
+                }
+                else
+                {
+                    <span class="text-muted fw-semibold">Pendente</span>
+                }
+            </div>
+        </div>
+    </aside>
+</div>
