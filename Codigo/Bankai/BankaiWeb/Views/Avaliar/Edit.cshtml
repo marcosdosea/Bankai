@@ -141,23 +141,23 @@
             const labels = Array.from(group.querySelectorAll('.star-label'));
             const radios = Array.from(group.querySelectorAll('input[type="radio"]'));
 
-            function paintStars(limit, className) {
+            function paintStars(limit = 0, className = '') {
                 labels.forEach(function (label) {
-                    const val = parseInt(label.dataset.value, 10);
+                    const val = parseInt(label.getAttribute('data-value') || '0', 10);
                     label.classList.toggle(className, val <= limit);
                 });
             }
 
             function getSelectedValue() {
-                const checked = radios.find(function (r) { return r.checked; });
-                return checked ? parseInt(checked.value, 10) : 0;
+                const checked = radios.find(function (r) { return r.matches(':checked'); });
+                return checked ? parseInt(checked.getAttribute('value') || '0', 10) : 0;
             }
 
             paintStars(getSelectedValue(), 'active');
 
             labels.forEach(function (label) {
                 label.addEventListener('mouseenter', function () {
-                    paintStars(parseInt(label.dataset.value, 10), 'hovered');
+                    paintStars(parseInt(label.getAttribute('data-value') || '0', 10), 'hovered');
                 });
             });
 

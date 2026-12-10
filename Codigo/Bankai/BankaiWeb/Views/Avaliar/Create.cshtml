@@ -19,7 +19,10 @@
             </div>
 
             <form asp-action="Create" method="post">
-                <div asp-validation-summary="ModelOnly" class="alert alert-danger small py-2 mb-3" role="alert"></div>
+                @if (!ViewData.ModelState.IsValid)
+                {
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger small py-2 mb-3" role="alert"></div>
+                }
 
                 <!-- Card Resumo do Serviço / Ordem (Tela 016) -->
                 <div class="p-3 bg-light rounded-3 border mb-4">
@@ -30,8 +33,15 @@
                         <div class="flex-grow-1">
                             @if (Model.IdAgendamento > 0)
                             {
-                                <div class="fw-bold text-dark">Serviço Concluído</div>
-                                <div class="text-muted small">Ordem #@Model.IdAgendamento</div>
+                                var tituloProfissional = !string.IsNullOrWhiteSpace(Model.NomeProfissional)
+                                    ? Model.NomeProfissional
+                                    : "Serviço Concluído";
+                                var subtituloServico = !string.IsNullOrWhiteSpace(Model.NomeServico)
+                                    ? $"Serviço Concluído: {Model.NomeServico} • Ordem #{Model.IdAgendamento}"
+                                    : $"Serviço Concluído • Ordem #{Model.IdAgendamento}";
+
+                                <div class="fw-bold text-dark">@tituloProfissional</div>
+                                <div class="text-muted small">@subtituloServico</div>
                                 <input type="hidden" asp-for="IdAgendamento" />
                             }
                             else
@@ -151,23 +161,23 @@
             const labels = Array.from(group.querySelectorAll('.star-label'));
             const radios = Array.from(group.querySelectorAll('input[type="radio"]'));
 
-            function paintStars(limit, className) {
+            function paintStars(limit = 0, className = '') {
                 labels.forEach(function (label) {
-                    const val = parseInt(label.dataset.value, 10);
+                    const val = parseInt(label.getAttribute('data-value') || '0', 10);
                     label.classList.toggle(className, val <= limit);
                 });
             }
 
             function getSelectedValue() {
-                const checked = radios.find(function (r) { return r.checked; });
-                return checked ? parseInt(checked.value, 10) : 0;
+                const checked = radios.find(function (r) { return r.matches(':checked'); });
+                return checked ? parseInt(checked.getAttribute('value') || '0', 10) : 0;
             }
 
             paintStars(getSelectedValue(), 'active');
 
             labels.forEach(function (label) {
                 label.addEventListener('mouseenter', function () {
-                    paintStars(parseInt(label.dataset.value, 10), 'hovered');
+                    paintStars(parseInt(label.getAttribute('data-value') || '0', 10), 'hovered');
                 });
             });
 

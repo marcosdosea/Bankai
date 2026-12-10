@@ -87,6 +87,12 @@
                                                     </button>
                                                 </form>
                                             }
+                                            else if (item.StatusAgendamento == "Concluido")
+                                            {
+                                                <a asp-controller="Avaliar" asp-action="Create" asp-route-idAgendamento="@item.Id" class="btn btn-sm btn-outline-warning rounded-2" title="Avaliar serviço">
+                                                    <i class="bi bi-star-fill"></i>
+                                                </a>
+                                            }
 
                                             @if (item.StatusAgendamento == "Novo")
                                             {
@@ -125,3 +131,4 @@
 
         </div>
     </div>
+</div>

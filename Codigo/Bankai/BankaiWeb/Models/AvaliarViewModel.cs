@@ -31,6 +31,12 @@ namespace BankaiWeb.Models
         [Required(ErrorMessage = "O campo {0} é obrigatório.")]
         [Range(1, int.MaxValue, ErrorMessage = "O agendamento é obrigatório.")]
         public int IdAgendamento { get; set; }
+
+        [Display(Name = "Profissional")]
+        public string? NomeProfissional { get; set; }
+
+        [Display(Name = "Serviço")]
+        public string? NomeServico { get; set; }
     }
 }
 
