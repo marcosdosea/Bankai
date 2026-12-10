@@ -45,6 +45,10 @@ namespace BankaiWeb.Controllers
                     .ToList()
                 : new List<AgendamentoDTO>();
 
+            var pendentesAvaliacao = pessoa != null
+                ? _avaliarService.GetPendentesPorCliente(pessoa.Id).Select(a => a.Id).ToHashSet()
+                : new HashSet<int>();
+
             var viewModel = new PainelClienteViewModel
             {
                 NomeUsuario = ObterNomeExibicao(usuario, pessoa),
@@ -53,7 +57,8 @@ namespace BankaiWeb.Controllers
                 TotalAgendamentos = agendamentos.Count,
                 AgendamentosAtivos = agendamentos.Count(a => a.StatusAgendamento == "Novo" || a.StatusAgendamento == "Execucao"),
                 AgendamentosConcluidos = agendamentos.Count(a => a.StatusAgendamento == "Concluido"),
-                Agendamentos = agendamentos
+                Agendamentos = agendamentos,
+                AgendamentosPendentesAvaliacao = pendentesAvaliacao
             };
 
             return View(viewModel);
@@ -74,6 +79,9 @@ namespace BankaiWeb.Controllers
 
             var notaMedia = pessoa != null ? _avaliarService.CalcularMediaNota(pessoa.Id) : 0;
             var totalAvaliacoes = pessoa != null ? _avaliarService.GetByProfissional(pessoa.Id).Count() : 0;
+            var pendentesAvaliacao = pessoa != null
+                ? _avaliarService.GetPendentesPorCliente(pessoa.Id).Select(a => a.Id).ToHashSet()
+                : new HashSet<int>();
 
             var viewModel = new PainelProfissionalViewModel
             {
@@ -89,7 +97,8 @@ namespace BankaiWeb.Controllers
                     : new List<AgendamentoDTO>(),
                 ServicosComoCliente = pessoa != null
                     ? todosAgendamentos.Where(a => a.IdCliente == pessoa.Id).ToList()
-                    : new List<AgendamentoDTO>()
+                    : new List<AgendamentoDTO>(),
+                AgendamentosPendentesAvaliacao = pendentesAvaliacao
             };
 
             return View(viewModel);

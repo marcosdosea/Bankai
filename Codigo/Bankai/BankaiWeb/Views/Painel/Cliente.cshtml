@@ -135,10 +135,19 @@ else
                                class="btn btn-sm btn-bankai py-1 px-3 text-decoration-none">
                                 <i class="bi bi-credit-card me-1"></i> Pagar
                             </a>
-                            <a asp-controller="Avaliar" asp-action="Create" asp-route-idAgendamento="@item.Id"
-                               class="btn btn-sm btn-outline-warning text-dark rounded-2">
-                                <i class="bi bi-star me-1"></i> Avaliar
-                            </a>
+                            @if (Model.AgendamentosPendentesAvaliacao.Contains(item.Id))
+                            {
+                                <a asp-controller="Avaliar" asp-action="Create" asp-route-idAgendamento="@item.Id"
+                                   class="btn btn-sm btn-outline-warning text-dark rounded-2">
+                                    <i class="bi bi-star me-1"></i> Avaliar
+                                </a>
+                            }
+                            else
+                            {
+                                <span class="pro-chip pro-chip-available">
+                                    <i class="bi bi-check-circle-fill"></i> Avaliado
+                                </span>
+                            }
                             <a asp-controller="Garantia" asp-action="Create"
                                class="btn btn-sm btn-outline-info text-dark rounded-2">
                                 <i class="bi bi-shield-check me-1"></i> Garantia

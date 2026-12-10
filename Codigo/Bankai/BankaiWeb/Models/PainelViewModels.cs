@@ -11,6 +11,7 @@ namespace BankaiWeb.Models
         public int AgendamentosAtivos { get; set; }
         public int AgendamentosConcluidos { get; set; }
         public List<AgendamentoDTO> Agendamentos { get; set; } = new();
+        public HashSet<int> AgendamentosPendentesAvaliacao { get; set; } = new();
     }
 
     public class PainelProfissionalViewModel
@@ -24,6 +25,7 @@ namespace BankaiWeb.Models
         public int TotalAvaliacoes { get; set; }
         public List<AgendamentoDTO> ServicosComoProfissional { get; set; } = new();
         public List<AgendamentoDTO> ServicosComoCliente { get; set; } = new();
+        public HashSet<int> AgendamentosPendentesAvaliacao { get; set; } = new();
     }
 
     public class PainelAdminViewModel
