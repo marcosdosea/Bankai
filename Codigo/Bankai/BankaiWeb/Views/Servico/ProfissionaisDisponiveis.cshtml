@@ -3,12 +3,23 @@
 @{
     ViewData["Title"] = $"Profissionais - {Model.NomeServico}";
     var dataFormatada = Model.DataDesejada?.ToString("yyyy-MM-dd");
-    var profissionais = Model.Profissionais ?? Enumerable.Empty<BankaiWeb.Models.ProfissionalResultadoViewModel>();
+    var dataMinimaHoje = DateTime.Today.ToString("yyyy-MM-dd");
+    var profissionais = (Model.Profissionais ?? Enumerable.Empty<BankaiWeb.Models.ProfissionalResultadoViewModel>()).ToList();
+    var possuiFiltrosAtivos = Model.ApenasVerificados
+        || Model.ApenasDisponiveisNaData
+        || Model.DataDesejada.HasValue
+        || Model.PrecoMaximo.HasValue
+        || !string.IsNullOrWhiteSpace(Model.Cidade);
 }
 
 <!-- Link Superior de Retorno (Tela 019) -->
 <div class="mb-3">
-    <a asp-action="Buscar" asp-route-dataDesejada="@dataFormatada" class="btn-back text-decoration-none">
+    <a asp-action="Buscar"
+       asp-route-termo="@Model.TermoBusca"
+       asp-route-idEspecialidade="@Model.IdEspecialidadeBusca"
+       asp-route-dataDesejada="@dataFormatada"
+       asp-route-apenasComProfissionais="@(Model.ApenasComProfissionaisBusca ? "true" : null)"
+       class="btn-back text-decoration-none">
         <i class="bi bi-arrow-left"></i> Voltar à Busca
     </a>
 </div>
@@ -26,6 +37,36 @@
                 </span>
             }
         </p>
+
+        <div class="d-flex flex-wrap align-items-center gap-2 mt-2">
+            <span class="pro-chip">
+                <i class="bi bi-people-fill"></i> @profissionais.Count profissional(is) encontrado(s)
+            </span>
+            @if (Model.ApenasVerificados)
+            {
+                <span class="pro-chip pro-chip-available">
+                    <i class="bi bi-patch-check-fill"></i> Apenas Verificados
+                </span>
+            }
+            @if (Model.ApenasDisponiveisNaData)
+            {
+                <span class="pro-chip pro-chip-available">
+                    <i class="bi bi-calendar-check"></i> Atende na Data
+                </span>
+            }
+            @if (!string.IsNullOrWhiteSpace(Model.Cidade))
+            {
+                <span class="pro-chip">
+                    <i class="bi bi-geo-alt-fill"></i> @Model.Cidade
+                </span>
+            }
+            @if (Model.PrecoMaximo.HasValue)
+            {
+                <span class="pro-chip">
+                    <i class="bi bi-cash"></i> Até @Model.PrecoMaximo.Value.ToString("C")
+                </span>
+            }
+        </div>
     </div>
 
     <span class="service-badge-pill">
@@ -39,6 +80,18 @@
     <aside class="filters-sidebar align-self-start">
         <form asp-action="ProfissionaisDisponiveis" method="get">
             <input type="hidden" name="idServico" value="@Model.IdServico" />
+            @if (!string.IsNullOrWhiteSpace(Model.TermoBusca))
+            {
+                <input type="hidden" name="termoBusca" value="@Model.TermoBusca" />
+            }
+            @if (Model.IdEspecialidadeBusca.HasValue)
+            {
+                <input type="hidden" name="idEspecialidadeBusca" value="@Model.IdEspecialidadeBusca" />
+            }
+            @if (Model.ApenasComProfissionaisBusca)
+            {
+                <input type="hidden" name="apenasComProfissionaisBusca" value="true" />
+            }
 
             <!-- Ordenar Por -->
             <div class="mb-4">
@@ -84,10 +137,16 @@
                 </div>
             </div>
 
-            <!-- Data e Preço Máximo -->
+            <!-- Localização, Data e Preço Máximo -->
+            <div class="form-group">
+                <label for="cidade">Cidade ou Bairro</label>
+                <input type="text" id="cidade" name="cidade" value="@Model.Cidade"
+                       maxlength="50" placeholder="Ex: Aracaju, Centro" autocomplete="off" />
+            </div>
+
             <div class="form-group">
                 <label for="dataDesejada">Data do Atendimento</label>
-                <input type="date" id="dataDesejada" name="dataDesejada" value="@dataFormatada"
+                <input type="date" id="dataDesejada" name="dataDesejada" min="@dataMinimaHoje" value="@dataFormatada"
                        class="form-control" />
             </div>
 
@@ -102,13 +161,19 @@
                 Aplicar Filtros
             </button>
 
-            <div class="text-center">
-                <a asp-action="ProfissionaisDisponiveis"
-                   asp-route-idServico="@Model.IdServico"
-                   class="btn-view-profile">
-                    Limpar filtros
-                </a>
-            </div>
+            @if (possuiFiltrosAtivos)
+            {
+                <div class="text-center">
+                    <a asp-action="ProfissionaisDisponiveis"
+                       asp-route-idServico="@Model.IdServico"
+                       asp-route-termoBusca="@Model.TermoBusca"
+                       asp-route-idEspecialidadeBusca="@Model.IdEspecialidadeBusca"
+                       asp-route-apenasComProfissionaisBusca="@(Model.ApenasComProfissionaisBusca ? "true" : null)"
+                       class="btn-view-profile">
+                        Limpar filtros
+                    </a>
+                </div>
+            }
         </form>
     </aside>
 
@@ -124,6 +189,9 @@
                 </p>
                 <a asp-action="ProfissionaisDisponiveis"
                    asp-route-idServico="@Model.IdServico"
+                   asp-route-termoBusca="@Model.TermoBusca"
+                   asp-route-idEspecialidadeBusca="@Model.IdEspecialidadeBusca"
+                   asp-route-apenasComProfissionaisBusca="@(Model.ApenasComProfissionaisBusca ? "true" : null)"
                    class="btn btn-bankai text-decoration-none px-4 py-2">
                     Mostrar todos do serviço
                 </a>

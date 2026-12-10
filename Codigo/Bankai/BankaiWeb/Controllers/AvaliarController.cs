@@ -44,6 +44,7 @@ namespace BankaiWeb.Controllers
             {
                 IdAgendamento = idAgendamento
             };
+            PreencherDadosAgendamento(avaliarViewModel);
             return View(avaliarViewModel);
         }
 
@@ -58,6 +59,10 @@ namespace BankaiWeb.Controllers
                 {
                     var avaliacao = AvaliarMapper.ToEntity(avaliarViewModel);
                     avaliarService.Create(avaliacao);
+                    if (TempData != null)
+                    {
+                        TempData["Sucesso"] = "Avaliação registrada com sucesso!";
+                    }
                     return RedirectToAction(nameof(Index));
                 }
                 catch (Exception ex) when (ex is ArgumentException || ex is InvalidOperationException || ex is KeyNotFoundException)
@@ -66,6 +71,7 @@ namespace BankaiWeb.Controllers
                 }
             }
 
+            PreencherDadosAgendamento(avaliarViewModel);
             return View(avaliarViewModel);
         }
 
@@ -136,6 +142,25 @@ namespace BankaiWeb.Controllers
 
             avaliarService.Delete(id);
             return RedirectToAction(nameof(Index));
+        }
+
+        private void PreencherDadosAgendamento(AvaliarViewModel avaliarViewModel)
+        {
+            if (avaliarViewModel.IdAgendamento <= 0)
+            {
+                return;
+            }
+
+            var agendamento = avaliarService.GetAgendamentoParaAvaliacao(avaliarViewModel.IdAgendamento);
+            if (agendamento == null)
+            {
+                return;
+            }
+
+            avaliarViewModel.NomeProfissional = agendamento.IdProfissionalNavigation?.Nome;
+            avaliarViewModel.NomeServico = agendamento.Agendamentoservicos
+                .Select(ags => ags.IdServicoNavigation?.Nome)
+                .FirstOrDefault(nome => !string.IsNullOrWhiteSpace(nome));
         }
     }
 }

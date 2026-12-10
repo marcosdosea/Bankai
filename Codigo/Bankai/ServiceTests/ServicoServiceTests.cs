@@ -497,6 +497,87 @@ public class ServicoServiceTests
         Assert.AreEqual("Marcos Silva", profissionais[0].NomeProfissional);
     }
 
+    [TestMethod]
+    public void BuscarServicos_QuandoApenasComProfissionais_DeveOcultarServicosSemPrestadores()
+    {
+        // Arrange
+        PopularCenarioBusca();
+        // Serviços 1, 2 e 3 do seed não possuem profissionais vinculados; Serviço 10 possui 2 profissionais.
+
+        // Act
+        var resultados = servicoService.BuscarServicos(
+            termo: null,
+            idEspecialidade: null,
+            dataDesejada: null,
+            apenasComProfissionais: true).ToList();
+
+        // Assert
+        Assert.HasCount(1, resultados);
+        Assert.AreEqual(10, resultados[0].Id);
+        Assert.AreEqual("Troca de Chuveiro", resultados[0].Nome);
+    }
+
+    [TestMethod]
+    public void BuscarProfissionaisPorServico_QuandoFiltradoPorCidadeOuBairro_DeveRetornarApenasLocalidadeCorrespondente()
+    {
+        // Arrange
+        PopularCenarioBusca();
+        var profissionalLagarto = CriarPessoaTeste(22, "Ana Costa", ehProfissional: true, verificado: true);
+        profissionalLagarto.Cidade = "Lagarto";
+        profissionalLagarto.Bairro = "Jardim";
+        contexto.Pessoas.Add(profissionalLagarto);
+        contexto.Profissionalservicos.Add(new Profissionalservico { IdPessoa = 22, IdServico = 10, Preco = 130.00m });
+        contexto.SaveChanges();
+
+        // Act
+        var porCidade = servicoService.BuscarProfissionaisPorServico(
+            idServico: 10,
+            dataDesejada: null,
+            cidade: "lagarto").ToList();
+
+        var porBairro = servicoService.BuscarProfissionaisPorServico(
+            idServico: 10,
+            dataDesejada: null,
+            cidade: "Jardim").ToList();
+
+        // Assert
+        Assert.HasCount(1, porCidade);
+        Assert.AreEqual("Ana Costa", porCidade[0].NomeProfissional);
+        Assert.HasCount(1, porBairro);
+        Assert.AreEqual("Ana Costa", porBairro[0].NomeProfissional);
+    }
+
+    [TestMethod]
+    public void BuscarProfissionaisPorServico_QuandoRegistroExcepcionalComData_NaoDeveContarComoDisponibilidadeSemanal()
+    {
+        // Arrange
+        PopularCenarioBusca();
+        DateTime quarta = ProximoDiaDaSemana(DayOfWeek.Wednesday);
+        DateTime outraQuarta = quarta.AddDays(7);
+
+        // Registro com DataIndisponibilizade preenchida em outra quarta-feira não representa grade semanal recorrente.
+        contexto.Disponibilidades.Add(new Disponibilidade
+        {
+            Id = 105,
+            IdPessoa = 21,
+            DiaSemana = "QF",
+            StatusDisponibilidade = "D",
+            DataIndisponibilizade = outraQuarta,
+            HorarioInicio = TimeSpan.FromHours(8),
+            HorarioFim = TimeSpan.FromHours(12)
+        });
+        contexto.SaveChanges();
+
+        // Act
+        var profissionais = servicoService.BuscarProfissionaisPorServico(
+            idServico: 10,
+            dataDesejada: quarta,
+            apenasDisponiveisNaData: true).ToList();
+
+        // Assert
+        Assert.IsEmpty(profissionais);
+    }
+
     private void PopularCenarioBusca()
     {
         var especialidade = new Especialidade { Id = 20, Nome = "Manutenção Elétrica" };

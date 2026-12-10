@@ -1,7 +1,9 @@
 using BankaiWeb.Models;
 using Core;
 using Core.Service;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using Moq;
 
 namespace BankaiWeb.Controllers.Tests
@@ -116,6 +118,24 @@ namespace BankaiWeb.Controllers.Tests
         [TestMethod]
         public void Create_QuandoRequisicaoGet_DeveRetornarViewComNovoModelo()
         {
+            // Arrange
+            avaliarServiceMock
+                .Setup(service => service.GetAgendamentoParaAvaliacao(15))
+                .Returns(new Agendamento
+                {
+                    Id = 15,
+                    IdProfissionalNavigation = new Pessoa { Id = 3, Nome = "Marcos Silva" },
+                    Agendamentoservicos =
+                    [
+                        new Agendamentoservico
+                        {
+                            IdAgendamento = 15,
+                            IdServico = 1,
+                            IdServicoNavigation = new Servico { Id = 1, Nome = "Troca de Resistência" }
+                        }
+                    ]
+                });
+
             // Act
             var resultado = controller.Create(15);
 
@@ -124,6 +144,8 @@ namespace BankaiWeb.Controllers.Tests
             var modelo = Assert.IsInstanceOfType<AvaliarViewModel>(viewResult.ViewData.Model);
             Assert.AreEqual(0, modelo.Id);
             Assert.AreEqual(15, modelo.IdAgendamento);
+            Assert.AreEqual("Marcos Silva", modelo.NomeProfissional);
+            Assert.AreEqual("Troca de Resistência", modelo.NomeServico);
         }
 
         [TestMethod]
@@ -132,6 +154,7 @@ namespace BankaiWeb.Controllers.Tests
             // Arrange
             var modelo = CriarModeloDeNovaAvaliacao();
             Avaliacao? avaliacaoCriada = null;
+            controller.TempData = new TempDataDictionary(new DefaultHttpContext(), Mock.Of<ITempDataProvider>());
 
             avaliarServiceMock
                 .Setup(service => service.Create(It.IsAny<Avaliacao>()))
@@ -150,6 +173,7 @@ namespace BankaiWeb.Controllers.Tests
             Assert.AreEqual(modelo.QualidadeReparo, avaliacaoCriada.QualidadeReparo);
             Assert.AreEqual(modelo.Depoimento, avaliacaoCriada.Depoimento);
             Assert.AreEqual(modelo.IdAgendamento, avaliacaoCriada.IdAgendamento);
+            Assert.AreEqual("Avaliação registrada com sucesso!", controller.TempData["Sucesso"]);
 
             avaliarServiceMock.Verify(service => service.Create(It.IsAny<Avaliacao>()), Times.Once);
         }

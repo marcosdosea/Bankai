@@ -24,16 +24,22 @@ namespace BankaiWeb.Controllers
 
         // GET: Servico/Buscar
         [AllowAnonymous]
-        public ActionResult Buscar(string? termo, int? idEspecialidade, DateTime? dataDesejada)
+        public ActionResult Buscar(
+            string? termo,
+            int? idEspecialidade,
+            DateTime? dataDesejada,
+            bool apenasComProfissionais = false)
         {
+            var termoLimpo = string.IsNullOrWhiteSpace(termo) ? null : termo.Trim();
             var especialidades = servicoService.ObterEspecialidades();
-            var resultados = servicoService.BuscarServicos(termo, idEspecialidade, dataDesejada);
+            var resultados = servicoService.BuscarServicos(termoLimpo, idEspecialidade, dataDesejada, apenasComProfissionais);
 
             var viewModel = new BuscarServicoViewModel
             {
-                Termo = termo,
+                Termo = termoLimpo,
                 IdEspecialidade = idEspecialidade,
                 DataDesejada = dataDesejada,
+                ApenasComProfissionais = apenasComProfissionais,
                 Especialidades = EspecialidadeMapper.ToViewModel(especialidades),
                 Resultados = ServicoMapper.ToResultadoViewModel(resultados)
             };
@@ -49,7 +55,11 @@ namespace BankaiWeb.Controllers
             string? ordenarPor = "melhor_avaliado",
             bool apenasVerificados = false,
             bool apenasDisponiveisNaData = false,
-            decimal? precoMaximo = null)
+            decimal? precoMaximo = null,
+            string? cidade = null,
+            string? termoBusca = null,
+            int? idEspecialidadeBusca = null,
+            bool apenasComProfissionaisBusca = false)
         {
             var servico = servicoService.Get(idServico);
             if (servico == null)
@@ -57,13 +67,18 @@ namespace BankaiWeb.Controllers
                 return NotFound();
             }
 
+            var cidadeLimpa = string.IsNullOrWhiteSpace(cidade) ? null : cidade.Trim();
+            var precoMaximoValido = precoMaximo.HasValue && precoMaximo.Value > 0 ? precoMaximo : null;
+            var termoBuscaLimpo = string.IsNullOrWhiteSpace(termoBusca) ? null : termoBusca.Trim();
+
             var profissionais = servicoService.BuscarProfissionaisPorServico(
                 idServico,
                 dataDesejada,
                 ordenarPor,
                 apenasVerificados,
                 apenasDisponiveisNaData,
-                precoMaximo);
+                precoMaximoValido,
+                cidadeLimpa);
 
             var viewModel = new ProfissionaisDisponiveisViewModel
             {
@@ -74,7 +89,11 @@ namespace BankaiWeb.Controllers
                 OrdenarPor = string.IsNullOrWhiteSpace(ordenarPor) ? "melhor_avaliado" : ordenarPor,
                 ApenasVerificados = apenasVerificados,
                 ApenasDisponiveisNaData = apenasDisponiveisNaData,
-                PrecoMaximo = precoMaximo,
+                PrecoMaximo = precoMaximoValido,
+                Cidade = cidadeLimpa,
+                TermoBusca = termoBuscaLimpo,
+                IdEspecialidadeBusca = idEspecialidadeBusca,
+                ApenasComProfissionaisBusca = apenasComProfissionaisBusca,
                 Profissionais = ServicoMapper.ToProfissionalResultadoViewModel(profissionais)
             };
 

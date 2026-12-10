@@ -151,6 +151,26 @@ namespace Service
         }
 
         /// <summary>
+        /// Obtém os dados do agendamento (incluindo profissional e serviço) para exibição na tela de avaliação.
+        /// </summary>
+        /// <param name="idAgendamento">Identificador do agendamento.</param>
+        /// <returns>O agendamento encontrado com dados relacionados ou nulo.</returns>
+        public Agendamento? GetAgendamentoParaAvaliacao(int idAgendamento)
+        {
+            if (idAgendamento <= 0)
+            {
+                return null;
+            }
+
+            return context.Agendamentos
+                .Include(a => a.IdProfissionalNavigation)
+                .Include(a => a.Agendamentoservicos)
+                    .ThenInclude(ags => ags.IdServicoNavigation)
+                .AsNoTracking()
+                .FirstOrDefault(a => a.Id == idAgendamento);
+        }
+
+        /// <summary>
         /// Recupera as avaliações recebidas por um profissional, ordenadas das mais recentes para as mais antigas.
         /// </summary>
         /// <param name="idProfissional">Identificador do profissional.</param>

@@ -19,12 +19,18 @@ namespace Core.Service
         IEnumerable<Especialidade> ObterEspecialidades();
 
         /// <summary>
-        /// Busca serviços do catálogo aplicando filtros opcionais de termo, especialidade e data desejada.
+        /// Busca serviços do catálogo aplicando filtros opcionais de termo, especialidade, data desejada
+        /// e restrição de exibir apenas serviços com profissionais disponíveis.
         /// </summary>
-        IEnumerable<ServicoBuscaDTO> BuscarServicos(string? termo, int? idEspecialidade, DateTime? dataDesejada);
+        IEnumerable<ServicoBuscaDTO> BuscarServicos(
+            string? termo,
+            int? idEspecialidade,
+            DateTime? dataDesejada,
+            bool apenasComProfissionais = false);
 
         /// <summary>
-        /// Busca profissionais que oferecem um serviço específico, com filtros de verificação, disponibilidade na data, preço máximo e ordenação.
+        /// Busca profissionais que oferecem um serviço específico, com filtros de verificação, disponibilidade na data,
+        /// preço máximo, cidade/bairro e ordenação.
         /// </summary>
         IEnumerable<ProfissionalDisponivelDTO> BuscarProfissionaisPorServico(
             int idServico,
@@ -32,6 +38,7 @@ namespace Core.Service
             string? ordenarPor = "melhor_avaliado",
             bool apenasVerificados = false,
             bool apenasDisponiveisNaData = false,
-            decimal? precoMaximo = null);
+            decimal? precoMaximo = null,
+            string? cidade = null);
     }
 }
