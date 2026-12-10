@@ -25,5 +25,8 @@ namespace BankaiWeb.Models
         [Required(ErrorMessage = "O campo {0} é obrigatório")]
         [StringLength(255, ErrorMessage = "O campo {0} deve ter no máximo {1} caracteres")]
         public string Descricao { get; set; } = null!;
+
+        [Display(Name = "Seu Preço para Ofertar este Serviço (R$)")]
+        public string? PrecoOferta { get; set; }
     }
 }

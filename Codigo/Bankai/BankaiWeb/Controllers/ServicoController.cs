@@ -1,13 +1,18 @@
+using BankaiWeb.Areas.Identity.Data;
 using BankaiWeb.Mappers;
 using BankaiWeb.Models;
 using BankaiWeb.Utils;
 using Core;
 using Core.Service;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using System;
+using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 
 namespace BankaiWeb.Controllers
@@ -195,6 +200,16 @@ namespace BankaiWeb.Controllers
             ViewBag.Termo = termoLimpo;
             ViewBag.IdEspecialidade = idEspecialidade;
 
+            if (User?.IsInRole(PerfilUsuario.Profissional) == true)
+            {
+                var idPessoaProfissional = ResolverIdPessoaProfissionalLogado();
+                if (idPessoaProfissional.HasValue)
+                {
+                    ViewBag.EhProfissionalLogado = true;
+                    ViewBag.ServicosVinculados = servicoService.ObterPrecosServicosDoProfissional(idPessoaProfissional.Value);
+                }
+            }
+
             return View(servicosViewModel);
         }
 
@@ -223,12 +238,35 @@ namespace BankaiWeb.Controllers
         [ValidateAntiForgeryToken]
         public ActionResult Create(ServicoViewModel servicoViewModel)
         {
+            var ehProfissional = User?.IsInRole(PerfilUsuario.Profissional) == true;
+            decimal precoOferta = 0;
+
+            if (ehProfissional && !string.IsNullOrWhiteSpace(servicoViewModel.PrecoOferta))
+            {
+                if (!TentarConverterPreco(servicoViewModel.PrecoOferta, out precoOferta))
+                {
+                    ModelState.AddModelError(nameof(servicoViewModel.PrecoOferta), "Informe um preço válido maior que zero (ex: 120,00).");
+                }
+            }
+
             if (ModelState.IsValid)
             {
                 try
                 {
                     var servico = ServicoMapper.ToEntity(servicoViewModel);
-                    servicoService.Create(servico);
+                    var idServicoCriado = servicoService.Create(servico);
+
+                    if (ehProfissional && precoOferta > 0)
+                    {
+                        var idPessoaProfissional = ResolverIdPessoaProfissionalLogado();
+                        if (idPessoaProfissional.HasValue)
+                        {
+                            servicoService.VincularProfissionalServico(idPessoaProfissional.Value, idServicoCriado, precoOferta);
+                            DefinirMensagemSucesso("Serviço cadastrado e vinculado à sua oferta com sucesso.");
+                            return RedirectToAction(nameof(Index));
+                        }
+                    }
+
                     DefinirMensagemSucesso("Serviço cadastrado com sucesso.");
                     return RedirectToAction(nameof(Index));
                 }
@@ -239,6 +277,56 @@ namespace BankaiWeb.Controllers
             }
             CarregarEspecialidades(servicoViewModel.IdEspecialidade);
             return View(servicoViewModel);
+        }
+
+        // POST: Servico/OfertarServico
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [Authorize(Roles = PerfilUsuario.Profissional)]
+        public ActionResult OfertarServico(int idServico, string? preco)
+        {
+            var idPessoaProfissional = ResolverIdPessoaProfissionalLogado();
+            if (!idPessoaProfissional.HasValue)
+            {
+                DefinirMensagemErro("Não foi possível identificar seu cadastro profissional.");
+                return RedirectToAction(nameof(Index));
+            }
+
+            if (!TentarConverterPreco(preco, out var precoDecimal))
+            {
+                DefinirMensagemErro("Informe um preço válido maior que zero (ex: 120,00).");
+                return RedirectToAction(nameof(Index));
+            }
+
+            try
+            {
+                servicoService.VincularProfissionalServico(idPessoaProfissional.Value, idServico, precoDecimal);
+                DefinirMensagemSucesso("Serviço vinculado à sua oferta com sucesso. Agora você já aparece na busca dos clientes!");
+            }
+            catch (Exception ex) when (ex is ArgumentException || ex is InvalidOperationException)
+            {
+                DefinirMensagemErro(ex.Message);
+            }
+
+            return RedirectToAction(nameof(Index));
+        }
+
+        // POST: Servico/RemoverOfertaServico
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [Authorize(Roles = PerfilUsuario.Profissional)]
+        public ActionResult RemoverOfertaServico(int idServico)
+        {
+            var idPessoaProfissional = ResolverIdPessoaProfissionalLogado();
+            if (!idPessoaProfissional.HasValue)
+            {
+                DefinirMensagemErro("Não foi possível identificar seu cadastro profissional.");
+                return RedirectToAction(nameof(Index));
+            }
+
+            servicoService.DesvincularProfissionalServico(idPessoaProfissional.Value, idServico);
+            DefinirMensagemSucesso("Serviço removido da sua lista de ofertas.");
+            return RedirectToAction(nameof(Index));
         }
 
         // GET: ServicoController/Edit/5
@@ -325,6 +413,84 @@ namespace BankaiWeb.Controllers
             {
                 TempData["MensagemSucesso"] = mensagem;
             }
+        }
+
+        private void DefinirMensagemErro(string mensagem)
+        {
+            if (TempData != null)
+            {
+                TempData["MensagemErro"] = mensagem;
+            }
+        }
+
+        private int? ResolverIdPessoaProfissionalLogado()
+        {
+            var services = HttpContext?.RequestServices;
+            if (services == null || User?.Identity?.IsAuthenticated != true)
+            {
+                return null;
+            }
+
+            var userManager = services.GetService<UserManager<UsuarioIdentity>>();
+            if (userManager == null)
+            {
+                return null;
+            }
+
+            var usuario = userManager.GetUserAsync(User).GetAwaiter().GetResult();
+            if (usuario == null)
+            {
+                return null;
+            }
+
+            if (usuario.IdPessoa.HasValue && usuario.IdPessoa.Value > 0)
+            {
+                return usuario.IdPessoa.Value;
+            }
+
+            var bankaiContext = services.GetService<BankaiContext>();
+            if (bankaiContext == null || string.IsNullOrWhiteSpace(usuario.Email))
+            {
+                return null;
+            }
+
+            var emailLower = usuario.Email.Trim().ToLower();
+            var pessoa = bankaiContext.Pessoas
+                .AsNoTracking()
+                .FirstOrDefault(p => p.Email.ToLower() == emailLower && p.EhProfissional);
+
+            if (pessoa != null)
+            {
+                usuario.IdPessoa = pessoa.Id;
+                userManager.UpdateAsync(usuario).GetAwaiter().GetResult();
+                return pessoa.Id;
+            }
+
+            return null;
+        }
+
+        private static bool TentarConverterPreco(string? texto, out decimal preco)
+        {
+            preco = 0;
+            if (string.IsNullOrWhiteSpace(texto))
+            {
+                return false;
+            }
+
+            var limpo = texto.Trim().Replace("R$", string.Empty, StringComparison.OrdinalIgnoreCase).Trim();
+
+            if (limpo.Contains(',') && limpo.Contains('.'))
+            {
+                limpo = limpo.Replace(".", string.Empty).Replace(",", ".");
+            }
+            else if (limpo.Contains(','))
+            {
+                limpo = limpo.Replace(",", ".");
+            }
+
+            return decimal.TryParse(limpo, NumberStyles.Number, CultureInfo.InvariantCulture, out preco)
+                && preco > 0
+                && preco <= 999999.99m;
         }
     }
 }

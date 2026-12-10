@@ -1,10 +1,14 @@
+using BankaiWeb.Areas.Identity.Data;
 using BankaiWeb.Mappers;
 using BankaiWeb.Models;
 using BankaiWeb.Utils;
 using Core;
 using Core.Service;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -23,7 +27,9 @@ namespace BankaiWeb.Controllers
 
         public IActionResult Index(uint? idPessoa)
         {
-            var profissionalId = idPessoa ?? this.disponibilidadeService.GetFirstProfissionalId();
+            var profissionalId = idPessoa
+                ?? ResolverIdPessoaProfissionalLogado()
+                ?? this.disponibilidadeService.GetFirstProfissionalId();
             ViewBag.IdPessoa = profissionalId ?? 0;
 
             if (!profissionalId.HasValue || !this.disponibilidadeService.IsProfissional(profissionalId.Value))
@@ -348,5 +354,51 @@ namespace BankaiWeb.Controllers
             DayOfWeek.Saturday => "S",
             _ => "D"
         };
+
+        private uint? ResolverIdPessoaProfissionalLogado()
+        {
+            var services = HttpContext?.RequestServices;
+            if (services == null || User?.Identity?.IsAuthenticated != true || !User.IsInRole(PerfilUsuario.Profissional))
+            {
+                return null;
+            }
+
+            var userManager = services.GetService<UserManager<UsuarioIdentity>>();
+            if (userManager == null)
+            {
+                return null;
+            }
+
+            var usuario = userManager.GetUserAsync(User).GetAwaiter().GetResult();
+            if (usuario == null)
+            {
+                return null;
+            }
+
+            if (usuario.IdPessoa.HasValue && usuario.IdPessoa.Value > 0)
+            {
+                return (uint)usuario.IdPessoa.Value;
+            }
+
+            var bankaiContext = services.GetService<BankaiContext>();
+            if (bankaiContext == null || string.IsNullOrWhiteSpace(usuario.Email))
+            {
+                return null;
+            }
+
+            var emailLower = usuario.Email.Trim().ToLower();
+            var pessoa = bankaiContext.Pessoas
+                .AsNoTracking()
+                .FirstOrDefault(p => p.Email.ToLower() == emailLower && p.EhProfissional);
+
+            if (pessoa != null && pessoa.Id > 0)
+            {
+                usuario.IdPessoa = pessoa.Id;
+                userManager.UpdateAsync(usuario).GetAwaiter().GetResult();
+                return (uint)pessoa.Id;
+            }
+
+            return null;
+        }
     }
 }

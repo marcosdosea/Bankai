@@ -43,6 +43,17 @@ namespace BankaiWebTests
             Assert.IsNotNull(buscarMethod?.GetCustomAttribute<AllowAnonymousAttribute>());
             Assert.IsNotNull(profissionaisMethod?.GetCustomAttribute<AllowAnonymousAttribute>());
             Assert.IsNotNull(perfilProfissionalMethod?.GetCustomAttribute<AllowAnonymousAttribute>());
+
+            var ofertarMethod = typeof(ServicoController).GetMethod(nameof(ServicoController.OfertarServico));
+            var removerOfertaMethod = typeof(ServicoController).GetMethod(nameof(ServicoController.RemoverOfertaServico));
+
+            Assert.AreEqual(PerfilUsuario.Profissional, ofertarMethod?.GetCustomAttribute<AuthorizeAttribute>()?.Roles);
+            Assert.IsNotNull(ofertarMethod?.GetCustomAttribute<HttpPostAttribute>());
+            Assert.IsNotNull(ofertarMethod?.GetCustomAttribute<ValidateAntiForgeryTokenAttribute>());
+
+            Assert.AreEqual(PerfilUsuario.Profissional, removerOfertaMethod?.GetCustomAttribute<AuthorizeAttribute>()?.Roles);
+            Assert.IsNotNull(removerOfertaMethod?.GetCustomAttribute<HttpPostAttribute>());
+            Assert.IsNotNull(removerOfertaMethod?.GetCustomAttribute<ValidateAntiForgeryTokenAttribute>());
         }
 
         [TestMethod]

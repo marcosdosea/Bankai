@@ -40,5 +40,20 @@ namespace Core.Service
             bool apenasDisponiveisNaData = false,
             decimal? precoMaximo = null,
             string? cidade = null);
+
+        /// <summary>
+        /// Obtém o mapa de serviços ofertados pelo profissional e seus respectivos preços.
+        /// </summary>
+        IDictionary<int, decimal> ObterPrecosServicosDoProfissional(int idPessoa);
+
+        /// <summary>
+        /// Vincula (ou atualiza o preço de) um serviço ofertado por um profissional.
+        /// </summary>
+        void VincularProfissionalServico(int idPessoa, int idServico, decimal preco);
+
+        /// <summary>
+        /// Remove o vínculo de oferta de um serviço para o profissional informado.
+        /// </summary>
+        void DesvincularProfissionalServico(int idPessoa, int idServico);
     }
 }

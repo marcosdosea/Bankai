@@ -399,6 +399,82 @@ namespace Service
             };
         }
 
+        /// <summary>
+        /// Obtém o mapa de serviços ofertados pelo profissional e seus respectivos preços.
+        /// </summary>
+        public IDictionary<int, decimal> ObterPrecosServicosDoProfissional(int idPessoa)
+        {
+            if (idPessoa <= 0)
+            {
+                return new Dictionary<int, decimal>();
+            }
+
+            return context.Profissionalservicos
+                .AsNoTracking()
+                .Where(ps => ps.IdPessoa == idPessoa)
+                .ToDictionary(ps => ps.IdServico, ps => ps.Preco);
+        }
+
+        /// <summary>
+        /// Vincula (ou atualiza o preço de) um serviço ofertado por um profissional.
+        /// </summary>
+        public void VincularProfissionalServico(int idPessoa, int idServico, decimal preco)
+        {
+            if (idPessoa <= 0 || !context.Pessoas.AsNoTracking().Any(p => p.Id == idPessoa && p.EhProfissional))
+            {
+                throw new InvalidOperationException("O profissional informado não foi encontrado ou não possui perfil profissional.");
+            }
+
+            if (idServico <= 0 || !context.Servicos.AsNoTracking().Any(s => s.Id == idServico))
+            {
+                throw new InvalidOperationException("O serviço informado não foi encontrado.");
+            }
+
+            if (preco <= 0)
+            {
+                throw new ArgumentException("O preço do serviço deve ser maior que zero.");
+            }
+
+            var existente = context.Profissionalservicos
+                .FirstOrDefault(ps => ps.IdPessoa == idPessoa && ps.IdServico == idServico);
+
+            if (existente != null)
+            {
+                existente.Preco = preco;
+            }
+            else
+            {
+                context.Profissionalservicos.Add(new Profissionalservico
+                {
+                    IdPessoa = idPessoa,
+                    IdServico = idServico,
+                    Preco = preco
+                });
+            }
+
+            context.SaveChanges();
+        }
+
+        /// <summary>
+        /// Remove o vínculo de oferta de um serviço para o profissional informado.
+        /// </summary>
+        public void DesvincularProfissionalServico(int idPessoa, int idServico)
+        {
+            if (idPessoa <= 0 || idServico <= 0)
+            {
+                return;
+            }
+
+            var existente = context.Profissionalservicos
+                .FirstOrDefault(ps => ps.IdPessoa == idPessoa && ps.IdServico == idServico);
+
+            if (existente != null)
+            {
+                context.Profissionalservicos.Remove(existente);
+                context.SaveChanges();
+            }
+        }
+
         private static bool ProfissionalEstaDisponivelNaData(IEnumerable<Disponibilidade> disponibilidades, DateTime data)
         {
             string diaSemanaSigla = ConverterDiaSemanaParaSigla(data.DayOfWeek);
